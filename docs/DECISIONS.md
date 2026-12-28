@@ -490,3 +490,19 @@ stack in a hook and injecting a pack (one more moving part for something decided
 
 **Consequences.** Next.js/Supabase projects install the pack once. Some specialist agents keep examples of
 that stack, under a note that limits them to projects that use it.
+
+## ADR-021: Memory commands are scoped to the current project
+
+**Context.** The brain is one journal for all projects. `recall` without `--project` searched all of them, and
+`remember` without it stored a global memory, even inside a registered project. The instructions given to agents
+showed both commands without the flag, so facts of one project surfaced in another. A misspelled slug was accepted.
+
+**Decision.** Both commands resolve the project from the directory, with the order the hooks use. `recall` adds
+global memories, because techniques are meant to be shared. Looking across projects needs `--all-projects`.
+`remember` fails when it cannot tell the project, and unknown slugs fail in both.
+
+**Alternatives rejected.** One journal per project (global knowledge would need a second lookup, and the index a
+collection per project); only telling agents to pass `--project` (it depends on them remembering).
+
+**Consequences.** Scripts that relied on the old default need `--all-projects` or `--global`. This separates
+projects by default but is not access control. Existing memories keep the project they were stored with.

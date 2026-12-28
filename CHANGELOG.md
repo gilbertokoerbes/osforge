@@ -26,6 +26,11 @@ All notable changes to OSForge are recorded here. The format follows
 - `scripts/check-stack-neutral.py` keeps stack defaults out of the core.
 
 ### Changed
+- **Breaking: `remember` and `recall` are scoped to the current project (ADR-021).** `recall` returned every
+  project unless told otherwise; it now returns the project of the directory plus global memories, and
+  `--all-projects` gives the old behaviour. `remember` without a project used to file the memory as
+  global; it now uses the project of the directory and fails outside one. Unknown slugs are errors.
+- With nested `--root` folders, the deepest registered one wins, in the CLI and in the hooks.
 - **The core is stack-neutral (ADR-020).** Agents, rules, `spec-*` commands and core skills detect the
   stack from the project instead of assuming Next.js, Supabase, Bun and Vercel. Row-level policies are
   required for tenants that share tables, not for a schema or database per tenant.

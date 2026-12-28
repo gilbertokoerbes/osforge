@@ -723,6 +723,7 @@ Memory is split in two, by what it is for:
 ```bash
 # Record knowledge (journal first — secrets scrubbed by hooks/lib/scrub.py — then indexed)
 osforge-db remember "Partial indexes on deleted_at make soft-delete filters cheap" --kind=technique --global --tags=postgres
+osforge-db remember "Checkout keeps Stripe as the only gateway" --kind=decision   # project of the current directory
 osforge-db remember "Checkout keeps Stripe as the only gateway" --kind=decision --project=my-project
 # add-decision does this for you: SQLite row + brain record (kind=decision, source add-decision:<id>)
 
@@ -737,6 +738,21 @@ osforge-db brain rebuild                # recreate the collection from the journ
 osforge-db brain migrate                # SQLite decisions → brain, idempotent (source key); deploy runs it
 osforge-db brain health [--timeout=0.3] # one `brain:` line when degraded, else silent (session-resume uses it)
 ```
+
+**Which projects a memory command touches (ADR-021).** The project comes from the current directory, resolved
+as in the hooks (`OSFORGE_PROJECT`, then the deepest registered `--root`, then the git remote, then the folder name).
+
+| | `remember` | `recall` |
+|---|---|---|
+| inside a project | that project | that project + global memories |
+| outside any project | error | only global memories, with a note |
+| `--project=<slug>` | that project; unknown slug = error | only that project; unknown slug = error |
+| `--global` | no project | only global memories |
+| `--all-projects` | error | everything |
+
+This keeps projects apart by default. It is not access control: every project shares one database and one
+unencrypted journal. For real separation use another `$HOME`, user or container. `search`, `search-hybrid` and
+`search-semantic` still cover all projects (`search` and `search-hybrid` accept `--project`).
 
 **How `recall` ranks.** Dense first (embeddinggemma-300m, cosine): rows above the floor
 (`brain_min_score`, default 0.30 for gemma) are the answer. Nothing above the floor → the BM25

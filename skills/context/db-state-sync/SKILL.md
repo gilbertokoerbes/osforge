@@ -103,18 +103,19 @@ The SQLite workbench is the execution log; the **brain** is long-term memory (Qd
 the brain. Use `remember` for what is not a decision but must survive the session:
 
 ```bash
-osforge-db remember "<one self-contained sentence>" --kind=knowledge   --project=<slug> [--tags=a,b]
+osforge-db remember "<one self-contained sentence>" --kind=knowledge   [--tags=a,b]   # project of the current directory
 osforge-db remember "<how to do X, and when>"       --kind=technique   --global
 osforge-db remember "<the process we follow>"       --kind=methodology --global
 # kinds: decision | knowledge | technique | methodology   ·  --global = not tied to a project
 
-osforge-db recall "<4-8 keywords>" [--kind=] [--project=<slug>|--global] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--top=5] [--json]
+osforge-db recall "<4-8 keywords>" [--kind=] [--project=<slug>|--global|--all-projects] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--top=5] [--json]
 osforge-db forget <id-prefix>        # wrong or obsolete memory: tombstone + removed from the index
 ```
 
 **Recall queries.** Dense (semantic) first, BM25 keywords when nothing scores above the floor.
 Still give it 4–8 keywords: English plus the user's pt-BR terms, code identifiers and file
 names — not the whole sentence. Time questions → `--since`/`--until`, not the word "October".
+By default recall sees the project of the current directory plus the global memories.
 `--project=<slug>` returns only that project; ask `--global` separately for techniques and
 methodologies. A first line `note: brain degraded (…) — lexical fallback` (JSON: `degraded`
 not null) means the store or the model is unavailable and the answer came from a word scan of

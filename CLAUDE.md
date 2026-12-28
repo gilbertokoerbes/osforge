@@ -41,6 +41,7 @@ python3 scripts/_generate_triggering_cases.py  # → scripts/skill-triggering-ca
 ./tests/test-scan-secrets.sh            # scan-secrets on both payload formats, temporary git repo (33)
 ./tests/test-context-usage.sh           # Context warning from real usage + tokens per session/project (27)
 ./tests/test-gateguard-sql.sh           # GateGuard destructive-SQL detector (23)
+./tests/test-memory-scope.sh           # which project remember/recall touch (ADR-021)
 ./tests/test-gateguard-infra.sh         # GateGuard on Terraform, AWS, Serverless, Kubernetes, production scripts
 python3 scripts/check-stack-neutral.py  # the core names no stack as a default (ADR-020)
 ./tests/test-installers.sh              # install-skill/install-mcp: the helpers that run on YOUR machine (25)

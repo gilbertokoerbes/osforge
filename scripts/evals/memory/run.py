@@ -200,7 +200,7 @@ def main():
                   f"(embed={bembed}, batch_size=1)")
 
         cmd = {"fts": (["search"], "--limit="), "hybrid": (["search-hybrid"], "--top="),
-               "brain": (["recall", f"--mode={opts['recall']}"], "--top=")}[opts["mode"]]
+               "brain": (["recall", "--all-projects", f"--mode={opts['recall']}"], "--top=")}[opts["mode"]]
         h1 = h5 = 0
         misses = []
         walls = []

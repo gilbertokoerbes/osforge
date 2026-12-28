@@ -116,7 +116,9 @@ check the code before relying on it.
   `osforge-db set-resume <slug> "<state, next step, open questions>"`. Antigravity does not do it
   automatically.
 - Knowledge: `osforge-db recall "<4-8 keywords>"` and
-  `osforge-db remember "<text>" --kind=knowledge|technique|methodology`.
+  `osforge-db remember "<text>" --kind=knowledge|technique|methodology`. Run them from the project
+  directory: they use its project, and recall adds the global memories. Use `--global` only for what
+  holds in every project, and `--all-projects` only when the user asks to look across projects.
 - Do one task per session. When the conversation gets long, save the resume point and suggest
   starting a new one.
 

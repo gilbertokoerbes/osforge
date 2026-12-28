@@ -58,6 +58,7 @@ jobs:
           ./tests/test-route-guard-race.sh
           ./tests/test-session-continuity.sh
           ./tests/test-memory-recall.sh
+          ./tests/test-memory-scope.sh
           ./tests/test-brain.sh            # stdlib part; store part SKIPs without qdrant-client
           ./tests/test-canvas-feedback.sh
           ./tests/test-context-usage.sh

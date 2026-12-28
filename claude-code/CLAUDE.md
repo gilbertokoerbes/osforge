@@ -204,8 +204,10 @@ _Vocabulary: primary/secondary source, handoff artifact — mattpocock/dictionar
 - **Satellite session start:** the `session-resume` hook injects `osforge-db resume <slug>` + `board` (≈50 tokens).
 - **During:** `osforge-db set-phase / add-decision / add-task / set-task`.
 - **Session end:** the `session-save` hook writes `set-resume <slug> "..."` automatically (transcript parse).
-- **Recall (brain):** `osforge-db recall "<4-8 keywords, en + pt-BR>" [--project= --kind= --since= --until=]`; store
-  knowledge with `remember "<text>" --kind=knowledge|technique|methodology`. Ref → `USAGE.md §osforge-db`.
+- **Recall (brain):** `osforge-db recall "<4-8 keywords, en + pt-BR>" [--kind= --since= --until=]`; store
+  knowledge with `remember "<text>" --kind=knowledge|technique|methodology`. Both use the project of the current
+  directory (recall adds global memories). `--global` only for what holds in every project; `--all-projects` only
+  when the user asks to look across projects. Ref → `USAGE.md §osforge-db`.
 
 ### Reference (not repeated here)
 Memory hierarchy (managed → user → project → local; the more specific level wins), the prompt-cache
