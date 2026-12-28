@@ -442,3 +442,29 @@ contributors who want what is released run `--release`. Tests and CI's dry-run d
 network for `--release` (fetch); offline, check out a tag and deploy it, or `--force-branch`.
 
 **Date:** 2026-10-19.
+
+## ADR-019: Antigravity CLI as a second harness, through a generated plugin and a hook bridge; Cursor removed
+
+**Context.** OSForge targeted Claude Code and Cursor. Cursor got a thin copy (no `CLAUDE.md`
+equivalent, four hooks), and every hook carried a second payload format for it. Antigravity CLI
+(`agy`) has native plugins with skills, agents, rules, hooks and MCP servers.
+
+**Decision.**
+1. **Generated, not duplicated.** `scripts/build-agy-plugin.py` converts `skills/`, `commands/`,
+   `agents/`, `hooks/` and the manifest. `agy/` holds only what has no Claude counterpart. The
+   result is installed by the stateful deploy (ADR-015).
+2. **One bridge.** `hooks/agy-bridge.py` translates both ways and runs the existing scripts. Hooks
+   keep a single payload format.
+3. **Consent is never read from text.** agy has no user-prompt event, and `lastUserInput` can be
+   stale or written by another agent. GateGuard's chat grant is replaced by `force_ask` on retry.
+4. **Nothing on guesswork.** Hooks that need agy's undocumented transcript format stay off.
+5. **Limits are build errors.** agy cuts oversized files silently; the build fails instead.
+6. **Cursor is removed** instead of keeping three contracts.
+
+**Alternatives rejected.** Hand-written copies for agy (they drift); emitting `"allow"` when a hook
+has no objection (it skips agy's permission prompt); deriving a grant from `lastUserInput` with
+de-duplication (still unsafe in subagents).
+
+**Consequences.** agy sessions do not save the resume point by themselves and the route line is not
+enforced (`docs/AGY.md`). Cursor users stay on v5.3.1. ADR-006 (absolute hook paths) now concerns
+Claude Code only: agy runs plugin hooks from the plugin directory, with relative paths.

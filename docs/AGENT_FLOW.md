@@ -175,7 +175,7 @@ Triage: COMPLEX — novo sistema com Frontend + Backend + Auth
 | Iterar sobre skill | `autorefine-skill` |
 | Validação do projeto | `python3 .scripts/validate.py --quick` |
 | Design system spec | `ui-design-intelligence` |
-| Routing automático | `rules/intelligent-routing.mdc` (always-on) |
+| Routing automático | `claude-code/CLAUDE.md` §Agent selection; `agy/rules/AGENTS.md` |
 | Multi-projeto (sede/satélite) | `USAGE.md §10` |
 
 ---

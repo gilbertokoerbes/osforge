@@ -20,7 +20,7 @@ Legend: ✅ dedicated skill · 🟦 covered by a broader skill · 📚 Context7 
 
 | Technology | Coverage | Where |
 |---|---|---|
-| TypeScript (strict) | ✅ | `typescript-strict.mdc`, `clean-code` |
+| TypeScript (strict) | ✅ | `agy/rules/typescript-strict.md`, `clean-code` |
 | Python (FastAPI/Django/Flask, pytest) | ✅ | `python-patterns` |
 | Ruby (Rails) | 📚 | Context7 (skill if Rails becomes a real target — highly opinionated) |
 | PHP | 📚 | Context7 |

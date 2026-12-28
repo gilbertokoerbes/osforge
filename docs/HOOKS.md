@@ -4,12 +4,12 @@ Every hook in `hooks/` is a small program that the harness runs at a lifecycle e
 exactly three ways to talk, and it must never mix them (B-006, ADR-015; the ECC audit found
 seven hooks whose "warnings" went to stderr and reached nobody — E-B17).
 
-| Intent | Claude Code | Cursor |
+| Intent | Claude Code | Antigravity (written only by `agy-bridge.py`) |
 |---|---|---|
-| **Block** the action | PreToolUse: exit 0 + `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":…}}` · Stop: `{"decision":"block","reason":…}` | `beforeShellExecution`: `{"continue":false,"permission":"deny","userMessage":…,"agentMessage":…}` |
-| **Tell the model** something | `{"hookSpecificOutput":{"hookEventName":<event>,"additionalContext":…}}` (SessionStart may also print plain text) | not available; log only |
+| **Block** the action | PreToolUse: exit 0 + `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":…}}` · Stop: `{"decision":"block","reason":…}` | PreToolUse: `{"decision":"deny","reason":…}` · Stop: `{"decision":"continue","reason":…}` |
+| **Tell the model** something | `{"hookSpecificOutput":{"hookEventName":<event>,"additionalContext":…}}` (SessionStart may also print plain text) | SessionStart/PreInvocation: `{"injectSteps":[{"systemMessage":{"systemMessage":…}}]}`; PostToolUse cannot, so the bridge queues it for the next PreInvocation |
 | **Log** | a file under `~/.osforge/logs/` (`OSFORGE_LOG_DIR` overrides) | same |
-| Allow / nothing to say | exit 0, **empty stdout** | `{"continue":true,"permission":"allow"}` |
+| Allow / nothing to say | exit 0, **empty stdout** | PreToolUse: **empty stdout** (`allow` would skip agy's own permission prompt) · others: `{}` |
 
 Rules that every hook follows, and that `tests/hooks/run-contracts.sh` enforces:
 
@@ -21,9 +21,8 @@ Rules that every hook follows, and that `tests/hooks/run-contracts.sh` enforces:
    `~/.osforge/logs/`; state goes to `~/.osforge/<hook>/` (GateGuard) or the SQLite db.
 4. **Read the payload of the harness you are running in.** Claude Code nests the tool
    input (`tool_input.command`, `tool_input.file_path`) and always sends `hook_event_name`;
-   Cursor sends flat keys (`command`, `file_path`, `workspace_roots`). A hook wired in both
-   `hooks/hooks-claude-code.json` and `hooks/hooks.json` must read both (`scan-secrets.py`
-   is the reference).
+   Antigravity sends `toolCall.name`/`toolCall.args` and rejects any output key it does not
+   know. Hooks never deal with that: `agy-bridge.py` converts both ways and runs them as they are.
 5. **Every block message names the hook and its kill-switch** (`OSFORGE_GATEGUARD=off`,
    `OSFORGE_SCAN_SECRETS=off`, `OSFORGE_ROUTEGUARD=off`, `OSFORGE_OBSERVE_CAPTURE=0`,
    `OSFORGE_CANVAS_FEEDBACK=off`, `OSFORGE_CONTEXT_THRESHOLD=off`, `OSFORGE_QUOTA_THRESHOLD=off`), so
@@ -40,7 +39,7 @@ Rules that every hook follows, and that `tests/hooks/run-contracts.sh` enforces:
 ## Quota-window guard (B-027, SPEC-L01 Parte A) — not a lifecycle hook
 
 `hooks/quota-record.py` looks like a hook (same directory, same coding rules) but is **not**
-wired in `hooks/hooks-claude-code.json` or `hooks/hooks.json`, and `scripts/check-counts.py`'s
+wired in `hooks/hooks-claude-code.json` or `agy/hooks.json`, and `scripts/check-counts.py`'s
 hook count does not see it (it only reads the hooks JSON) — the count stays 11. Reason: the
 data it needs — the 5-hour/7-day usage percentages — only exists in the statusline's stdin
 (EV-C01), and the statusline script is the user's own (`~/.claude/statusline-command.sh`),
@@ -68,8 +67,9 @@ one per line, or alone, or not at all.
 
 ## Adding or changing a hook
 
-1. Wire it in `hooks/hooks-claude-code.json` (and `hooks/hooks.json` if Cursor should run
-   it). The deploy copies `hooks/*.sh`, `hooks/*.py` and `hooks/lib/` to both harnesses.
+1. Wire it in `hooks/hooks-claude-code.json` The deploy copies
+   `hooks/*.sh`, `hooks/*.py` and `hooks/lib/`. For Antigravity, call it from `hooks/agy-bridge.py` and
+   add it to `HOOKS` in `scripts/build-agy-plugin.py`.
 2. Add at least three lines to `tests/hooks/cases.tsv`: the positive verdict, the negative
    verdict, and a malformed payload. Add fixtures under `tests/hooks/fixtures/`; use
    `__HOME__` and `__FIXTURES__` tokens for paths.

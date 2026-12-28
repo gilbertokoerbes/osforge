@@ -10,6 +10,28 @@ All notable changes to OSForge are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Antigravity CLI (`agy`) as a deploy target (ADR-019).** `./deploy.sh` also installs a native
+  plugin in `~/.gemini/config/plugins/osforge/`, through the same stateful path; `--agy-only` and
+  `--no-agy` scope it. `scripts/build-agy-plugin.py` generates it from the shared sources and fails
+  when a file would exceed agy's limits. `hooks/agy-bridge.py` runs the existing hooks under agy's
+  contract. What is ported, partial and missing: `docs/AGY.md`.
+- `install-skill --agy` installs into `.agents/skills/`.
+
+### Changed
+- claude.ai connectors are no longer turned off: `disableClaudeAiConnectors` left
+  `settings-base.json`. An existing install keeps the key; remove it from `~/.claude/settings.json`
+  to get the connectors back.
+
+### Removed
+- **Cursor support**: the deploy target, `hooks/hooks.json`, `mcp/cursor.json` and `rules/`. Five
+  rules moved to `agy/rules/`. Files already in `~/.cursor` stay; `./deploy.sh --uninstall` removes
+  the ones OSForge recorded. The last version with Cursor is 5.3.1.
+
+### Fixed
+- `protect-tests.sh` passed the file name through `eval` without shell quoting, so a crafted name
+  could run a command.
+
 ## [5.3.1] — 2026-10-19
 
 ### Fixed
