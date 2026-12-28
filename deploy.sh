@@ -1115,7 +1115,9 @@ enforce_deploy_source() {
 # cut on other branches ignored). bash 3.2/BSD safe.
 latest_release_tag() {
   local mref; mref="$(main_ref)"; [ -n "$mref" ] || return 0
-  git -C "$REPO" tag -l 'v*' --merged "$mref" 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+  # No tag at all (a fork, a --no-tags clone) is a normal answer: under pipefail, grep's exit 1
+  # would otherwise end the whole deploy without a message.
+  git -C "$REPO" tag -l 'v*' --merged "$mref" 2>/dev/null | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } \
     | sed 's/^v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 | sed 's/^/v/'
 }
 

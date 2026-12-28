@@ -31,6 +31,7 @@ All notable changes to OSForge are recorded here. The format follows
 ### Fixed
 - `protect-tests.sh` passed the file name through `eval` without shell quoting, so a crafted name
   could run a command.
+- `deploy.sh` exited with status 1 and no message in a clone without release tags, such as a fork.
 
 ## [5.3.1] — 2026-10-19
 

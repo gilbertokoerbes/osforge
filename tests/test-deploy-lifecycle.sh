@@ -350,6 +350,11 @@ git -C "$G" remote set-url origin "$W/does-not-exist.git"
 HR2="$WORK/hr-offline"; mkdir -p "$HR2"; gdeploy "$HR2" --release
 check "--release with an unreachable origin → clear failure, nothing written" '[ $RC -ne 0 ] && grep -q "fetch --tags origin failed" <<<"$OUT" && [ "$(find "$HR2" -type f | wc -l | tr -d " ")" = 0 ]'
 
+GIT clone -q --no-tags "$W/origin.git" "$W/untagged" >/dev/null 2>&1
+HU="$WORK/hg-notags"; mkdir -p "$HU"
+OUT="$(HOME="$HU" "$W/untagged/deploy.sh" --force-branch --claude-only --no-archify --no-qdrant --no-brain --dry-run 2>&1)"; RC=$?
+check "clone without any tag (a fork) → deploy still runs, no silent exit" '[ $RC -eq 0 ] && grep -q "Deploy finalizado" <<<"$OUT"'
+
 echo ""
 echo "══ lifecycle: $PASS ok, $FAIL falha(s)"
 [ "$FAIL" -eq 0 ]
