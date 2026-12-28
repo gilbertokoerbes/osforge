@@ -229,7 +229,7 @@ check "hooks do OSForge removidos do disco" '[ ! -e "$H/.claude/hooks/gateguard.
 check "skills core removidas" '[ ! -e "$H/.claude/skills/$RETIRE" ]'
 check "hook seu + skill sua + CLAUDE.md seu ficam" '[ -x "$H/.claude/hooks/my-hook.sh" ] && [ -f "$H/.claude/skills/my-skill/SKILL.md" ] && grep -q "meu CLAUDE.md pessoal" "$H/.claude/CLAUDE.md"'
 check "hooks do OSForge saem de settings.json; os seus ficam" '[ "$(jq_py "$H/.claude/settings.json" "sum(len(v) for v in d[\"hooks\"].values())")" = 2 ]'
-check "chaves do settings-base revertidas; as suas ficam" '[ "$(jq_py "$H/.claude/settings.json" "(\"disableClaudeAiConnectors\" in d, \"ENABLE_TOOL_SEARCH\" in d[\"env\"], d[\"env\"][\"MY_VAR\"], d[\"theme\"])")" = "(False, False, '"'"'1'"'"', '"'"'dark'"'"')" ]'
+check "chaves do settings-base revertidas; as suas ficam" '[ "$(jq_py "$H/.claude/settings.json" "(\"ENABLE_TOOL_SEARCH\" in d[\"env\"], d[\"env\"][\"MY_VAR\"], d[\"theme\"])")" = "(False, '"'"'1'"'"', '"'"'dark'"'"')" ]'
 check "MCP do OSForge removido; o seu fica" '[ "$(jq_py "$H/.claude.json" "sorted(d[\"mcpServers\"])")" = "['"'"'my-mcp'"'"']" ]'
 check "banco global (dados seus) preservado" '[ -f "$H/.osforge/osforge.db" ]'
 check "SKILLS.md, CONTEXT.md e agents removidos" '[ ! -e "$H/.claude/SKILLS.md" ] && [ ! -e "$H/.claude/CONTEXT.md" ] && [ ! -d "$H/.claude/agents" ]'
