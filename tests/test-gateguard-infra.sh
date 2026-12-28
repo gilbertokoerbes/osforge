@@ -22,7 +22,7 @@ terragrunt run --all destroy
 cd infra && terraform destroy
 AWS_PROFILE=prod terraform apply
 sudo -u deploy terraform destroy
-timeout 60 terraform apply
+timeout 60 terraform apply  # portable-ok: test data, never executed
 aws-vault exec prod -- terraform destroy
 bash -c "cd infra && terraform destroy"
 echo $(terraform destroy)
