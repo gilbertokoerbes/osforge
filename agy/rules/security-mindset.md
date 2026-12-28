@@ -1,7 +1,7 @@
 ---
-description: Security as a permanent property of the code — fail-secure defaults, checklist by context, rationalizations to reject. Apply in Server Actions, API routes, auth, env handling and code review.
-globs: ["**/*.ts", "**/*.tsx", "src/actions/**", "src/app/api/**", "src/lib/**", ".env*"]
-alwaysApply: true
+trigger: glob
+globs: "**/*.ts,**/*.tsx,**/api/**,**/.env*"
+description: "Security as a permanent property of the code — fail-secure defaults, checklist by context, rationalizations to reject. Apply in Server Actions, API routes, auth, env handling and code review."
 ---
 
 # Security — Permanent Mindset

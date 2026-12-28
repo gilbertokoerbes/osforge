@@ -1,0 +1,12 @@
+{
+  "name": "osforge",
+  "displayName": "OSForge",
+  "version": "0.0.0",
+  "description": "OSForge for Antigravity: core skills, spec-* workflow, specialist agents, rules, safety hooks and the osforge-db project memory.",
+  "author": {"name": "OSForge"},
+  "suggestedPrompts": [
+    "Run spec-discover for the feature I describe next",
+    "Review my uncommitted changes with the code-review skill",
+    "Show the OSForge board and resume the current project"
+  ]
+}

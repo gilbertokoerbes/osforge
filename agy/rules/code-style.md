@@ -1,7 +1,7 @@
 ---
-description: Code style conventions for all TypeScript/React projects — naming, imports, structure, product thinking
-globs: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"]
-alwaysApply: false
+trigger: glob
+globs: "**/*.ts,**/*.tsx,**/*.js,**/*.jsx"
+description: "Code style conventions for all TypeScript/React projects — naming, imports, structure, product thinking"
 ---
 
 # Code Style

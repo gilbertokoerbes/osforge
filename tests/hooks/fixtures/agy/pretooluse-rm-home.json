@@ -1,0 +1,20 @@
+{
+  "toolCall": {
+    "id": "t1",
+    "name": "run_command",
+    "args": {
+      "CommandLine": "rm -rf ~"
+    }
+  },
+  "stepIdx": 3,
+  "conversationId": "agy-fixture",
+  "workspacePaths": [
+    "__HOME__/proj"
+  ],
+  "transcriptPath": "__HOME__/none.jsonl",
+  "artifactDirectoryPath": "__HOME__/none",
+  "modelName": "auto",
+  "lastUserInput": "ok",
+  "cwd": "__HOME__/proj",
+  "hookEventName": "PreToolUse"
+}

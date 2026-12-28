@@ -200,7 +200,7 @@ def store_settings(probe_timeout=0.3):
 def _load_scrub():
     here = Path(__file__).resolve().parent
     cands = [here.parent / "hooks" / "lib", _home() / ".claude" / "hooks" / "lib",
-             _home() / ".cursor" / "hooks" / "lib"]
+             _home() / ".gemini" / "config" / "plugins" / "osforge" / "hooks" / "lib"]
     try:
         cands.append(Path((osforge_dir() / "repo-path").read_text().strip()) / "hooks" / "lib")
     except OSError:

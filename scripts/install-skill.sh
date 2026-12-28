@@ -11,6 +11,7 @@
 #   install-skill.sh --list <termo>             # só lista candidatos, não copia
 #   install-skill.sh --target <dir> <nome>      # destino explícito
 #   install-skill.sh --global <nome>            # instala em ~/.claude/skills
+#   install-skill.sh --agy <nome>               # Antigravity: instala em .agents/skills
 #
 # Resolve o path via INDICE-SKILLS.json (match exato de name → depois substring).
 set -euo pipefail
@@ -38,9 +39,10 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --list)   LIST_ONLY=true; shift ;;
     --global) TARGET="$HOME/.claude/skills"; shift ;;
+    --agy)    TARGET="$PWD/.agents/skills"; shift ;;
     --target) TARGET="$2"; shift 2 ;;
     --help|-h)
-      sed -n '2,18p' "$0"; exit 0 ;;
+      sed -n '2,19p' "$0"; exit 0 ;;
     *) TERMS+=("$1"); shift ;;
   esac
 done
@@ -100,5 +102,5 @@ for term in "${TERMS[@]}"; do
 done
 
 $LIST_ONLY && exit 0
-[ "$installed" -gt 0 ] && echo "" && echo "$installed skill(s) instalada(s). Reinicie a sessão do Claude Code para a descoberta nativa indexá-las."
+[ "$installed" -gt 0 ] && echo "" && echo "$installed skill(s) instalada(s). Reinicie a sessão do agente para a descoberta nativa indexá-las."
 exit 0

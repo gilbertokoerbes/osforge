@@ -1,0 +1,20 @@
+{
+  "toolCall": {
+    "id": "t1",
+    "name": "replace_file_content",
+    "args": {
+      "TargetFile": "__HOME__/proj/src/a.test.ts"
+    }
+  },
+  "stepIdx": 4,
+  "conversationId": "agy-fixture",
+  "workspacePaths": [
+    "__HOME__/proj"
+  ],
+  "transcriptPath": "__HOME__/none.jsonl",
+  "artifactDirectoryPath": "__HOME__/none",
+  "modelName": "auto",
+  "lastUserInput": "ok",
+  "cwd": "__HOME__/proj",
+  "hookEventName": "PostToolUse"
+}

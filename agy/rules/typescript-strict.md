@@ -1,7 +1,7 @@
 ---
-description: Enforce TypeScript strict mode and compiler-driven error detection in all projects
-globs: ["**/*.ts", "**/*.tsx"]
-alwaysApply: false
+trigger: glob
+globs: "**/*.ts,**/*.tsx"
+description: "Enforce TypeScript strict mode and compiler-driven error detection in all projects"
 ---
 
 # TypeScript Strict Mode

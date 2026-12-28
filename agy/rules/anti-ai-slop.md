@@ -1,7 +1,7 @@
 ---
-description: Anti-AI-slop directive — prevents generic "distributional convergence" aesthetics in all frontend output
-globs: ["**/*.tsx", "**/*.jsx", "**/*.html", "**/*.css", "**/*.vue", "**/*.svelte"]
-alwaysApply: true
+trigger: glob
+globs: "**/*.tsx,**/*.jsx,**/*.html,**/*.css,**/*.vue,**/*.svelte"
+description: "Anti-AI-slop directive — prevents generic \"distributional convergence\" aesthetics in all frontend output"
 ---
 
 # Anti-AI-Slop Rule
