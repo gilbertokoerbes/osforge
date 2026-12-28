@@ -341,7 +341,7 @@
   },
   {
     "name": "config-critique",
-    "description": "LLM-powered lint of user customizations in OSForge — validates new SKILL.md, .mdc rules, custom hooks, additional agents, and CLAUDE.md overrides across 4 axes (Clarity / Completeness / Conflicts / Actionability). Use when: \"review my skill\", \"validate my rule\", \"check hook conflict\", \"lint config\",",
+    "description": "LLM-powered lint of user customizations in OSForge — validates new SKILL.md, rules, custom hooks, additional agents, and CLAUDE.md overrides across 4 axes (Clarity / Completeness / Conflicts / Actionability). Use when: \"review my skill\", \"validate my rule\", \"check hook conflict\", \"lint config\", \"is ",
     "category": "🤖 AI / ML / Agents",
     "source": "skills",
     "source_emoji": "📦",

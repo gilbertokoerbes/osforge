@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
 """
-scan-secrets.py — PreToolUse (Bash) hook for Claude Code and Cursor.
+scan-secrets.py — PreToolUse (Bash) hook for Claude Code (and, through agy-bridge.py, Antigravity).
 
 Blocks (1) `rm -rf` aimed at /, ~, $HOME or a parent directory and (2) `git commit`
 / `git push` when the STAGED DIFF adds something that looks like a credential.
 
-History. The bash version read `command` at the JSON root, which is the Cursor
-payload shape; Claude Code sends `tool_input.command`, so under Claude Code the
-hook always answered "allow" (audit 2026-09-18, E-A01, B-002). This rewrite reads
-both shapes, answers in each harness's own contract, scans diff CONTENT instead
-of grepping file names, and uses bounded patterns (unbounded ones caused
+History. The bash version read `command` at the JSON root, which
+is not where Claude Code puts it: it sends `tool_input.command`, so under Claude Code the
+hook always answered "allow" (audit 2026-09-18, E-A01, B-002). This rewrite
+scans diff CONTENT instead of grepping file names, and uses bounded patterns (unbounded ones caused
 catastrophic backtracking upstream in ECC #2278).
 
-Contracts
+Contract
   Claude Code  deny  → exit 0, {"hookSpecificOutput": {"permissionDecision": "deny", ...}}
                allow → exit 0, empty stdout
-  Cursor       deny  → {"continue": false, "permission": "deny", "userMessage", "agentMessage"}
-               allow → {"continue": true, "permission": "allow"}
 Fail-open: unreadable payload, git absent, or any internal error → allow.
 Escape hatch on a line: `osforge:allow-secret` (test fixtures with fake keys).
 Kill-switch: OSFORGE_SCAN_SECRETS=off.
@@ -63,47 +60,30 @@ def _read_payload():
         return {}
 
 
-def _harness(payload: dict) -> str:
-    # Claude Code always sends hook_event_name and nests the command in tool_input.
-    if payload.get("hook_event_name") or isinstance(payload.get("tool_input"), dict):
-        return "claude-code"
-    return "cursor"
-
-
 def _command(payload: dict) -> str:
     ti = payload.get("tool_input")
     if isinstance(ti, dict) and isinstance(ti.get("command"), str):
         return ti["command"]
-    cmd = payload.get("command")
-    return cmd if isinstance(cmd, str) else ""
+    return ""
 
 
 def _cwd(payload: dict) -> str:
     cwd = payload.get("cwd")
     if isinstance(cwd, str) and cwd:
         return cwd
-    roots = payload.get("workspace_roots")
-    if isinstance(roots, list) and roots and isinstance(roots[0], str):
-        return roots[0]
     return os.getcwd()
 
 
-def _emit_allow(harness: str):
-    if harness == "cursor":
-        print(json.dumps({"continue": True, "permission": "allow"}))
+def _emit_allow():
     sys.exit(0)
 
 
-def _emit_deny(harness: str, user_msg: str, agent_msg: str):
-    if harness == "cursor":
-        print(json.dumps({"continue": False, "permission": "deny",
-                          "userMessage": user_msg, "agentMessage": agent_msg}))
-    else:
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": f"[scan-secrets] {agent_msg} (disable: OSFORGE_SCAN_SECRETS=off)",
-        }}))
+def _emit_deny(reason: str):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": f"[scan-secrets] {reason} (disable: OSFORGE_SCAN_SECRETS=off)",
+    }}))
     sys.exit(0)
 
 
@@ -178,33 +158,28 @@ def scan_staged(cwd: str):
 
 
 def main():
-    harness = "claude-code"
     try:
         payload = _read_payload()
-        harness = _harness(payload)
         if _disabled():
-            _emit_allow(harness)
+            _emit_allow()
         command = _command(payload)
         if not command:
-            _emit_allow(harness)
+            _emit_allow()
         if is_root_rm(command):
-            _emit_deny(harness, "⛔ Comando destrutivo bloqueado",
-                       "Blocked: rm -rf aimed at /, ~, $HOME or a parent directory. Never run it there.")
+            _emit_deny("Blocked: rm -rf aimed at /, ~, $HOME or a parent directory. Never run it there.")
         if is_git_commit_or_push(command):
             hits = scan_staged(_cwd(payload))
             if hits:
                 files = sorted({f"{f} ({l})" for f, l in hits})
-                _emit_deny(harness,
-                           "⛔ Possíveis secrets no diff staged: " + ", ".join(files),
-                           "BLOCKED: staged changes add credential-looking content: "
+                _emit_deny("BLOCKED: staged changes add credential-looking content: "
                            + ", ".join(files)
                            + ". Remove the secret, use an env var, or add 'osforge:allow-secret' on a fixture line.")
-        _emit_allow(harness)
+        _emit_allow()
     except SystemExit:
         raise
     except Exception as exc:  # fail-open, never break the session
         print(f"[scan-secrets] internal error, allowing: {exc!r}", file=sys.stderr)
-        _emit_allow(harness)
+        _emit_allow()
 
 
 if __name__ == "__main__":

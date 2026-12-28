@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # deploy.sh — Agent Skills Framework
-# Sincroniza agent-skills-consolidado/ → ~/.claude/ e ~/.cursor/
-# Uso: ./deploy.sh [--claude-only | --cursor-only | --dry-run | --release | --force-branch | --doctor | --uninstall | --restore ID]
+# Sincroniza este repositório → ~/.claude/ e o plugin do Antigravity (~/.gemini/config/plugins/osforge/)
+# Uso: ./deploy.sh [--claude-only | --agy-only | --no-agy | --dry-run | --release | --force-branch | --doctor | --uninstall | --restore ID]
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 OSFORGE_VERSION="$(tr -d "[:space:]" < "$REPO/VERSION" 2>/dev/null || echo "dev")"
 CLAUDE="$HOME/.claude"
-CURSOR="$HOME/.cursor"
+AGY="$HOME/.gemini/config/plugins/osforge"   # plugin nativo do Antigravity CLI (docs/AGY.md)
 DRY_RUN=false
 DEPLOY_CLAUDE=true
-DEPLOY_CURSOR=true
+DEPLOY_AGY=true
 DEPLOY_QDRANT_OVERRIDE=""   # "yes" | "no" | "" (interativo)
 DEPLOY_ALL_SKILLS=false     # false = só o core allowlist (Model A); true = todas as skills
 
@@ -39,8 +39,8 @@ PRUNE_UNDER=()              # raízes onde arquivos aposentados podem ser removi
 
 # Archify (tt-a1i/archify, MIT) — motor de diagramas verificados usado pela skill
 # core `system-diagrams`. É uma FERRAMENTA que executamos, não um padrão que
-# curamos: não vive no repo, é instalada pinada em ~/.claude/skills/archify e
-# ~/.cursor/skills/archify (precedente: llmfit). Upgrade = mudar a tag abaixo,
+# curamos: não vive no repo, é instalada pinada em ~/.claude/skills/archify e em
+# skills/archify do plugin do agy (precedente: llmfit). Upgrade = mudar a tag abaixo,
 # rodar ./deploy.sh e conferir o `doctor`. Ver docs/ANALISE-ARCHIFY.md §4.1.
 ARCHIFY_VERSION="2.16.0"    # tag upstream sem o "v"
 ARCHIFY_REPO="tt-a1i/archify"
@@ -52,8 +52,9 @@ BRAIN_PINS="fastembed==0.9.0 qdrant-client==1.19.1 onnxruntime==1.31.0"
 # ── Flags ──────────────────────────────────────────────────────────────
 for arg in "$@"; do
   case $arg in
-    --claude-only) DEPLOY_CURSOR=false ;;
-    --cursor-only) DEPLOY_CLAUDE=false ;;
+    --claude-only|--no-agy) DEPLOY_AGY=false ;;
+    --agy-only) DEPLOY_CLAUDE=false ;;
+    --cursor-only) echo "❌ O suporte ao Cursor foi removido; a última versão com ele é a v5.3.1" >&2; exit 1 ;;
     --dry-run) DRY_RUN=true ;;
     --with-qdrant) DEPLOY_QDRANT_OVERRIDE="yes" ;;
     --no-qdrant)   DEPLOY_QDRANT_OVERRIDE="no"  ;;
@@ -71,12 +72,14 @@ for arg in "$@"; do
     --uninstall)    ACTION="uninstall" ;;
     --restore=*)    ACTION="restore"; RESTORE_ID="${arg#--restore=}" ;;
     --help)
-      echo "Uso: ./deploy.sh [--claude-only | --cursor-only | --dry-run | --with-qdrant | --no-qdrant | --all-skills | --no-archify]"
+      echo "Uso: ./deploy.sh [--claude-only | --agy-only | --no-agy | --dry-run | --with-qdrant | --no-qdrant | --all-skills | --no-archify]"
       echo ""
+      echo "  --claude-only   Só o Claude Code (igual a --no-agy)"
+      echo "  --agy-only      Só o plugin do Antigravity CLI, em ~/.gemini/config/plugins/osforge"
       echo "  --with-qdrant   Sobe Qdrant via Docker sem prompt interativo"
       echo "  --no-qdrant     Pula Qdrant; configura SQLite como backend vetorial"
-      echo "  --all-skills    Deploya TODAS as skills globalmente (default: só o core de claude-code/skills-core.txt)"
-      echo "  --with-archify  Instala/atualiza o Archify pinado (v$ARCHIFY_VERSION) em ~/.claude/skills e ~/.cursor/skills (default)"
+      echo "  --all-skills    Deploya TODAS as skills globalmente (default: só o core de claude-code/skills-core.txt; o plugin do agy sempre leva só o core)"
+      echo "  --with-archify  Instala/atualiza o Archify pinado (v$ARCHIFY_VERSION) em ~/.claude/skills e no plugin do agy (default)"
       echo "  --no-archify    Pula o Archify (a skill system-diagrams cai no fallback Mermaid)"
       echo "  --no-brain      Skip the brain runtime (~/.osforge/venv + embedding model); recall stays lexical"
       echo "  --force         Sobrescreve arquivos gerenciados que você editou (backup em ~/.claude_backups/<run>)"
@@ -273,7 +276,7 @@ merge_settings_claude() {
   # Merge não-destrutivo de claude-code/settings-base.json em ~/.claude/settings.json.
   # Chaves top-level do base são autoritativas; env é mesclado chave-a-chave
   # (preserva o env do usuário); qualquer outra config do usuário é preservada.
-  # Objetivo: cortar bloat de contexto de MCP (disableClaudeAiConnectors, ENABLE_TOOL_SEARCH).
+  # Objetivo: cortar bloat de contexto de MCP (ENABLE_TOOL_SEARCH). Não mexe nos connectors do claude.ai.
   local base_src="$REPO/claude-code/settings-base.json"
   local settings="$CLAUDE/settings.json"
   [ -f "$base_src" ] || return 0
@@ -282,7 +285,7 @@ merge_settings_claude() {
     $DRY_RUN && args+=(--dry-run)
     python3 "$STATE_PY" "${args[@]}"; return
   fi
-  if $DRY_RUN; then skip "merge settings-base.json → settings.json (disableClaudeAiConnectors, ENABLE_TOOL_SEARCH)"; return; fi
+  if $DRY_RUN; then skip "merge settings-base.json → settings.json (ENABLE_TOOL_SEARCH)"; return; fi
   backup_file "$settings"
   BASE_SRC="$base_src" SETTINGS="$settings" python3 - <<'PYEOF'
 import json, os
@@ -918,7 +921,7 @@ deploy_archify() {
 
   local targets=()
   $DEPLOY_CLAUDE && targets+=("$CLAUDE/skills/archify")
-  $DEPLOY_CURSOR && targets+=("$CURSOR/skills/archify")
+  $DEPLOY_AGY && targets+=("$AGY/skills/archify")
 
   echo ""
   echo "🗺️  Archify v$ARCHIFY_VERSION (github.com/$ARCHIFY_REPO, MIT)"
@@ -975,70 +978,22 @@ deploy_archify() {
   rm -rf "$tmp"
 }
 
-# ── Deploy Cursor ────────────────────────────────────────────────────────
-deploy_cursor() {
+# ── Deploy Antigravity (agy) ─────────────────────────────────────────────
+# O plugin é GERADO a partir das mesmas fontes do Claude (scripts/build-agy-plugin.py) e
+# instalado pelo caminho com estado: hash, --doctor, --uninstall e prune valem para ele.
+# Nunca toca ~/.gemini/config/config.json: ligar/desligar o plugin é decisão do usuário.
+deploy_agy() {
   echo ""
-  echo "🟣 Deploy → Cursor (~/.cursor/)"
-
-  echo ""
-  log "Agentes:"
-  copy_dir "$REPO/agents" "$CURSOR/agents"
-  if [ -f "$REPO/agents/orchestrator/AGENT.md" ]; then
-    copy_file "$REPO/agents/orchestrator/AGENT.md" "$CURSOR/agents/orchestrator.md"
-    # Arquivos de apoio que o AGENT.md manda carregar (E-A40): triage-rules, plan-templates,
-    # delegation-brief → <harness>/orchestrator/ (fora de agents/, que só deve ter agentes).
-    if [ "$LEGACY_DEPLOY" != "1" ]; then
-      while IFS= read -r f; do
-        enqueue "$f" "$CURSOR/orchestrator/${f#$REPO/agents/orchestrator/}"
-      done < <(find "$REPO/agents/orchestrator" -type f -not -name AGENT.md | sort)
-    elif $DRY_RUN; then skip "cp -R agents/orchestrator/{triage-rules*,plan-templates,delegation-brief} → $CURSOR/orchestrator/"
-    else mkdir -p "$CURSOR/orchestrator/plan-templates"; cp "$REPO/agents/orchestrator/"*.md "$CURSOR/orchestrator/"; rm -f "$CURSOR/orchestrator/AGENT.md"
-         cp "$REPO/agents/orchestrator/plan-templates/"*.md "$CURSOR/orchestrator/plan-templates/"; ok "orchestrator/ (apoio)"; fi
+  echo "🟣 Deploy → Antigravity CLI ($AGY)"
+  if [ "$LEGACY_DEPLOY" = "1" ]; then
+    echo "  ⚠️  o plugin do agy só existe no caminho com estado — pulado com OSFORGE_DEPLOY_LEGACY=1"
+    DEPLOY_AGY=false; return 0
   fi
-
-  echo ""
-  log "Skills (Model A: core global + domínio on-demand):"
-  deploy_skills "$CURSOR/skills"
-
-  echo ""
-  log "Rules:"
-  copy_dir "$REPO/rules" "$CURSOR/rules"
-
-  echo ""
-  log "Hook scripts:"
-  if [ "$LEGACY_DEPLOY" = "1" ]; then $DRY_RUN || mkdir -p "$CURSOR/hooks"; fi
-  for f in "$REPO/hooks/"*.sh "$REPO/hooks/"*.py; do
-    [ -f "$f" ] || continue
-    case "$(basename "$f")" in validate.py) continue ;; esac
-    if [ "$LEGACY_DEPLOY" != "1" ]; then enqueue "$f" "$CURSOR/hooks/$(basename "$f")"; continue; fi
-    if $DRY_RUN; then skip "cp $(basename $f) + chmod +x"; continue; fi
-    cp "$f" "$CURSOR/hooks/"
-    chmod +x "$CURSOR/hooks/$(basename $f)"
-    ok "$(basename $f)"
-  done
-  # hooks/lib/: identidade de projeto e limpeza de segredos partilhadas (B-018/B-019)
-  if [ "$LEGACY_DEPLOY" != "1" ]; then enqueue_tree "$REPO/hooks/lib" "$CURSOR/hooks/lib" "hooks/lib"
-  elif $DRY_RUN; then skip "cp -R hooks/lib → $CURSOR/hooks/lib"
-  else mkdir -p "$CURSOR/hooks/lib"; cp "$REPO/hooks/lib/"*.py "$CURSOR/hooks/lib/"; ok "hooks/lib"; fi
-
-  echo ""
-  log "hooks.json (paths absolutos):"
-  copy_file "$REPO/hooks/hooks.json" "$CURSOR/hooks.json" true
-
-  echo ""
-  log "SKILLS.md + CONTEXT.md:"
-  copy_skills_md "$CURSOR/SKILLS.md"
-  copy_file "$REPO/claude-code/CONTEXT.md" "$CURSOR/CONTEXT.md"
-
-  log "Authoring templates/standards → docs/:"
-  if [ "$LEGACY_DEPLOY" = "1" ]; then $DRY_RUN || mkdir -p "$CURSOR/docs"; fi
-  copy_file "$REPO/docs/PLAN.template.md"   "$CURSOR/docs/PLAN.template.md"
-  copy_file "$REPO/docs/SKILL.template.md"  "$CURSOR/docs/SKILL.template.md"
-  copy_file "$REPO/docs/SKILL-STANDARD.md"  "$CURSOR/docs/SKILL-STANDARD.md"
-
-  [ "$LEGACY_DEPLOY" != "1" ] && PRUNE_UNDER+=("$CURSOR")
-  echo ""
-  ok "Cursor deploy completo"
+  local stage="$STAGE_ROOT/agy-plugin"
+  python3 "$REPO/scripts/build-agy-plugin.py" --out "$stage" --skills-root "$REPO/skills"
+  enqueue_tree "$stage" "$AGY"
+  PRUNE_UNDER+=("$AGY")
+  ok "plugin do Antigravity enfileirado"
 }
 
 # ── Pre-flight: o índice não pode divergir do acervo ─────────────────────
@@ -1075,6 +1030,7 @@ preflight_tests() {
   else echo "  ❌ contratos de hook falharam — veja: cat $log"; failed=1; fi
   python3 "$REPO/scripts/check-agents.py" --quiet || failed=1
   python3 "$REPO/scripts/check-counts.py" || failed=1
+  if $DEPLOY_AGY; then python3 "$REPO/scripts/build-agy-plugin.py" --check || failed=1; fi
   local ulog; ulog="$(mktemp)"                                       # R-16: unicode invisível no que vai para o contexto
   if (cd "$REPO" && python3 scripts/check-unicode.py >"$ulog" 2>&1); then ok "$(tail -1 "$ulog")"; rm -f "$ulog"
   else cat "$ulog"; rm -f "$ulog"; failed=1; fi
@@ -1237,7 +1193,7 @@ if [ "$LEGACY_DEPLOY" != "1" ]; then
 fi
 
 $DEPLOY_CLAUDE && deploy_claude
-$DEPLOY_CURSOR && deploy_cursor
+$DEPLOY_AGY && deploy_agy
 deploy_osforge_db
 if [ "$LEGACY_DEPLOY" != "1" ]; then
   state_apply
@@ -1259,8 +1215,9 @@ echo "════════════════════════�
 # ── Verificar dependências opcionais ─────────────────────────────────────
 echo ''
 echo '🔍 Verificando dependências opcionais...'
-if $DEPLOY_ARCHIFY && [ -f "$CLAUDE/skills/archify/bin/archify.mjs" ]; then
-  echo "  ✅ archify: v$(archify_installed_version "$CLAUDE/skills/archify")"
+ARCHIFY_DIR="$CLAUDE/skills/archify"; $DEPLOY_CLAUDE || ARCHIFY_DIR="$AGY/skills/archify"
+if $DEPLOY_ARCHIFY && [ -f "$ARCHIFY_DIR/bin/archify.mjs" ]; then
+  echo "  ✅ archify: v$(archify_installed_version "$ARCHIFY_DIR")"
 elif $DEPLOY_ARCHIFY; then
   echo '  ⚠️  archify não instalado — skill system-diagrams usará o fallback Mermaid'
   echo '     Instalar: ./deploy.sh --with-archify'

@@ -10,7 +10,7 @@ model: sonnet
 version: 1.2.0
 ---
 <!-- Support files (triage rules, plan templates, delegation brief) live next to this file in the
-     repo and are deployed to ~/.claude/orchestrator/ (and ~/.cursor/orchestrator/). Earlier
+     repo and are deployed to ~/.claude/orchestrator/. Earlier
      versions cited ./triage-rules.md, which the deploy never copied (audit E-A40). -->
 
 # OSForge Orchestrator
@@ -85,7 +85,7 @@ skill never informs the answer, and that is the failure this line exists to expo
   `Detected: Frontend + Backend + Auth — suggestion: activate Orchestrator for structured planning. Proceed directly or structure it?`
 - An explicit user override always prevails
 
-See `rules/intelligent-routing.mdc` for the full routing table.
+See `USAGE.md §Agents` in the OSForge repo for the full roster.
 
 ---
 

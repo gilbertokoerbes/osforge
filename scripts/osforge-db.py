@@ -2120,7 +2120,7 @@ def cmd_evolve(conn, project_slug=None, min_count=2):
     _out(f"\n{'='*60}")
     _out("Para promover um candidato como instinct:")
     _out("  osforge-db add-observation <project> '<trigger>' --context='...'")
-    _out("  # revise e edite skills/ ou rules/ manualmente após aprovação humana")
+    _out("  # revise e edite skills/ ou agy/rules/ manualmente após aprovação humana")
 
     if _json_mode:
         out = []

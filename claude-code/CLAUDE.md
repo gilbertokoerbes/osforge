@@ -8,7 +8,7 @@
 > **ADR-001:** never edit `~/.claude/` directly. Edit `claude-code/CLAUDE.md` in the repo and run
 > `./deploy.sh`. Changing this file invalidates the prompt cache of every session — keep it stable.
 
-OSForge ships **177 skills**, **25 agents** (orchestrator + 24 specialists), **14** **rules** (Cursor only; 11 always-on, 3 stack rules — `nextjs-patterns`, `typescript-strict`, `code-style` — load only when a matching file is in context, R-11),
+OSForge ships **177 skills**, **25 agents** (orchestrator + 24 specialists),
 **9 `spec-*` commands**, hooks, and `osforge-db` (SQLite state + vector memory). Full rosters and
 operational reference live in the repo's `USAGE.md` — this file describes *how to orchestrate*, it doesn't catalog.
 
@@ -162,7 +162,7 @@ verify command in a few lines, then HALT — or suggest leaving Plan Mode.
 7. **Risks & rollback · Out of scope · Verification.**
 
 - **HALT:** `[A]pprove · [E]dit · [S]implify` — never roll into implementation.
-- **On approval:** persist to `.specs/` + import the manifest into `osforge-db` (`add-task` with `wave`/`depends_on`); dispatch each wave **in parallel** (`dispatching-parallel-agents`), each task at its `model` tier with its `agent` + `skills`. **Default autonomy = checkpoint per wave** (report + stop after each wave). Full template (global, any project): **`~/.claude/docs/PLAN.template.md`** + rule `plan-mode.mdc`.
+- **On approval:** persist to `.specs/` + import the manifest into `osforge-db` (`add-task` with `wave`/`depends_on`); dispatch each wave **in parallel** (`dispatching-parallel-agents`), each task at its `model` tier with its `agent` + `skills`. **Default autonomy = checkpoint per wave** (report + stop after each wave). Full template (global, any project): **`~/.claude/docs/PLAN.template.md`**.
 
 ---
 

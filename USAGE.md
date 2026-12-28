@@ -12,7 +12,7 @@ Complete installation, configuration, and day-to-day usage instructions.
 2. [Automated Deploy](#2-automated-deploy)
 3. [Skills — day-to-day usage](#3-skills--day-to-day-usage)
 4. [Specialized Agents](#4-specialized-agents)
-5. [Always-On Rules (Cursor)](#5-always-on-rules-cursor)
+5. [Rules (Antigravity)](#5-rules-antigravity)
 6. [Spec Commands](#6-spec-commands)
 7. [Orchestrator — Intelligent Workflow](#7-orchestrator--intelligent-workflow)
 8. [Python Hooks](#8-python-hooks)
@@ -43,7 +43,7 @@ Novo no OSForge? Leia nesta ordem:
 
 ### Prerequisites
 
-- Claude Code (`npm install -g @anthropic-ai/claude-code`) or Cursor
+- Claude Code (`npm install -g @anthropic-ai/claude-code`) and/or the Antigravity CLI (`agy`)
 - Bun (`curl -fsSL https://bun.sh/install | bash`)
 - Git
 
@@ -68,12 +68,12 @@ cargo install llmfit
 
 ## 2. Automated Deploy
 
-`deploy.sh` syncs everything to `~/.claude/` and `~/.cursor/` in a single command.
+`deploy.sh` syncs everything to `~/.claude/` and `~/.gemini/config/plugins/osforge/` in a single command.
 
 ```bash
-./deploy.sh                 # Full deploy (Claude Code + Cursor)
-./deploy.sh --claude-only   # Claude Code only
-./deploy.sh --cursor-only   # Cursor only
+./deploy.sh                 # Full deploy (Claude Code + Antigravity CLI)
+./deploy.sh --claude-only   # Claude Code only (same as --no-agy)
+./deploy.sh --agy-only      # Antigravity plugin only
 ./deploy.sh --dry-run       # Simulate without applying changes
 ./deploy.sh --with-qdrant   # Also provision vector memory (Qdrant via Docker, opt-in)
 ./deploy.sh --no-qdrant     # Skip Qdrant; keep SQLite vector backend (no prompt)
@@ -140,14 +140,14 @@ selects the old copy/rsync path for one release.
 - Installs 11 hooks to `~/.claude/hooks/` (plus the shared `hooks/lib/`)
 - Merges the managed hook entries into `~/.claude/settings.json` by id (yours are preserved) and the MCP servers into `~/.claude.json` (non-destructive)
 
-**Cursor (`~/.cursor/`)**
-- Copies `SKILLS.md`
-- Syncs agents to `~/.cursor/agents/`
-- Copies 14 rules (12 `.mdc` + 2 `.md`) to `~/.cursor/rules/`
-- Copies hook scripts
+**Antigravity CLI (`~/.gemini/config/plugins/osforge/`)**
+- Builds a native plugin from the same sources (`scripts/build-agy-plugin.py`): core skills, `spec-*`
+  commands as skills, agents, hooks, Context7, and `AGENTS.md` plus 5 rules by file glob
+- Never edits `~/.gemini/config/config.json`: turning the plugin on or off is yours to do in agy
+- What is ported, partial and missing: `docs/AGY.md`
 
 **Archify (third-party, pinned)**
-- Downloads `tt-a1i/archify` at the tag in `ARCHIFY_VERSION` (top of `deploy.sh`) into `~/.claude/skills/archify` and `~/.cursor/skills/archify` (slim: no `test/`, no rendered example HTML), runs `doctor`. Idempotent; needs Node ≥ 18 and network. Skip with `--no-archify`; upgrade by editing the tag.
+- Downloads `tt-a1i/archify` at the tag in `ARCHIFY_VERSION` (top of `deploy.sh`) into `~/.claude/skills/archify` and `skills/archify` of the Antigravity plugin (slim: no `test/`, no rendered example HTML), runs `doctor`. Idempotent; needs Node ≥ 18 and network. Skip with `--no-archify`; upgrade by editing the tag.
 
 **Dependency check**
 The script warns if `llmfit` or Archify is not installed and provides the install command.
@@ -162,10 +162,8 @@ cp -r agents/ ~/.claude/agents/
 cp -r commands/ ~/.claude/commands/
 cp hooks/*.py ~/.claude/hooks/
 
-# Cursor
-cp claude-code/SKILLS.md ~/.cursor/SKILLS.md
-cp -r agents/ ~/.cursor/agents/
-cp -r rules/ ~/.cursor/rules/
+# Antigravity (target directory must be empty)
+python3 scripts/build-agy-plugin.py --out ~/.gemini/config/plugins/osforge
 ```
 
 ---
@@ -341,25 +339,20 @@ Agents are personalities with a defined mission. Activated explicitly or via the
 
 ---
 
-## 5. Always-On Rules (Cursor)
+## 5. Rules (Antigravity)
 
-The 14 rules (12 `.mdc` + 2 `.md`: `artifact-chain`, `orchestrator-awareness`) are active in Cursor sessions. Eleven are always on; the three **stack rules** — `nextjs-patterns`, `typescript-strict`, `code-style` — carry `alwaysApply: false` and load only when a file matching their `globs` is in context, so a Markdown-only or Python session does not pay for them (R-11, B-024). Taking them to Claude Code as `~/.claude/rules/` stays conditional on confirming, with `scripts/measure-context.py` in a real session, that `paths:` is honoured there.
+`agy/rules/AGENTS.md` is always on in Antigravity, like `claude-code/CLAUDE.md` in Claude Code. The
+5 rules below carry `trigger: glob` and load only when a matching file is in context:
 
 | Rule | Effect |
 |---|---|
 | `typescript-strict` | Enforces `strict: true`, prohibits `any`, `enum`, `export default` |
-| `tdd-enforcement` | No production code without a failing test first |
 | `code-style` | Naming conventions, import order, product thinking |
-| `commit-conventions` | Conventional commits enforced |
-| `nextjs-patterns` | Server Components by default, `"use client"` only when necessary |
-| `product-thinking` | User decision before technical decision |
-| `security-mindset` | Zero-trust, fail-safe, no hardcoded secrets |
-| `agent-skills-reference` | How to load and use OSForge skills |
-| `orchestrator-awareness` | Check `.osforge/status.yaml` for WIP; route complex demands through Orchestrator |
-| `artifact-chain` | Planning artifacts need frontmatter (`type`, `status`, `depends_on`); never skip checkpoints |
-| `intelligent-routing` | Silent domain detection + automatic agent selection on every message |
-| `anti-ai-slop` | Anti-patterns to avoid generic "AI-slop" output; concrete, non-hedged prose/design |
-| `memory-hierarchy` | 4-layer config loading (Managed/User/Project/Local); `@include`, `paths` frontmatter |
+| `nextjs-patterns` | Next.js 15+, React 19, Prisma, Supabase and shadcn/ui patterns |
+| `security-mindset` | Fail-secure defaults, checklist by context, rationalisations to reject |
+| `anti-ai-slop` | Avoids generic aesthetics in frontend output |
+
+agy cuts a rule file above 24,000 bytes; `scripts/build-agy-plugin.py --check` fails before that.
 
 ---
 
@@ -518,19 +511,18 @@ chmod +x ~/.claude/hooks/*
 
 **`protect-tests.sh`** (PostToolUse — Write | Edit | MultiEdit)
 - No Claude Code, injeta `additionalContext` quando um arquivo de teste é alterado, lembrando a
-  Iron Law do TDD (teste só muda para descrever comportamento, nunca para passar); no Cursor só loga
+  Iron Law do TDD (teste só muda para descrever comportamento, nunca para passar)
 - Log em `~/.osforge/logs/hooks.log` (nunca em `/tmp`)
 
 **`observe-capture.py`** (PostToolUse — Edit | Write | MultiEdit | Bash)
 - Grava observações de comportamento do Claude para alimentar o ciclo `evolve`
 - Permite que padrões de sessão virem skills automaticamente
 
-**`scan-secrets.sh` → `scan-secrets.py`** (PreToolUse — Bash; Cursor `beforeShellExecution`)
+**`scan-secrets.sh` → `scan-secrets.py`** (PreToolUse — Bash)
 - Bloqueia `git commit`/`git push` quando o **diff staged** adiciona algo com cara de credencial
   (`sk-…`, `ghp_…`, `AKIA…`, token Slack, credencial em URL, bloco PEM, `password = …`), e
   `rm -rf` apontado para `/`, `~`, `$HOME` ou diretório pai
-- Lê o payload dos dois harnesses (`tool_input.command` no Claude Code, `command` no Cursor) e
-  responde no contrato de cada um. Fixture com chave falsa: `osforge:allow-secret` na linha.
+- No Antigravity roda através de `agy-bridge.py`. Fixture com chave falsa: `osforge:allow-secret` na linha.
   Kill-switch: `OSFORGE_SCAN_SECRETS=off`. Teste offline: `tests/test-scan-secrets.sh`
 
 **`gateguard.py`** (PreToolUse — Bash; UserPromptSubmit)
@@ -1148,9 +1140,9 @@ Routes tasks to the optimal model tier — saving ~65% cost vs using Opus for ev
 
 > ⚠️ Never put tokens in chat messages or versioned files. Use environment variables or the local `~/.claude.json` file.
 
-### Cursor (project — `.cursor/mcp.json`)
+### Antigravity (plugin — `mcp_config.json`)
 
-See `mcp/cursor.json` in the repository.
+The plugin ships only Context7, as `osforge-context7` (`agy/mcp_config.json`).
 
 ---
 
@@ -1273,14 +1265,14 @@ keeps a one-line pointer here.
 4. **Local** `<repo>/CLAUDE.local.md` — private per-project, `.gitignore`-able.
 
 Supports `@include <file>` (composition) and `paths:` frontmatter (conditional injection by glob of touched files).
-Conflict = the more specific level wins. Details in the `memory-hierarchy.mdc` rule.
+Conflict = the more specific level wins.
 
 ### Prompt cache strategy
 
 To maximize cache hits on the Anthropic API, content splits into two blocks:
 
 - **🔒 Cacheable prefix (stable):** identity + safety (`~/.claude/CLAUDE.md`, top), `settings.json` (permissions/hooks),
-  the style spine inside `@SKILLS.md` (TypeScript strict, code style — the `.mdc` rules themselves reach Cursor only), the skills index (`@SKILLS.md`, 177 skills).
+  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 177 skills).
   **Keep it stable** — changing it invalidates every session's cache.
 - **🌊 Dynamic suffix (changes per session):** on-demand loaded skills, memory (`CLAUDE.local.md`, `.osforge/`),
   environment context (OS/dir/git), language preferences, active MCP instructions, context-window guidelines.
@@ -1291,8 +1283,8 @@ MCP tool schemas are the biggest context cost — scope them tightly.
 - **Per-project:** `github · supabase · prisma · nextjs · shadcn · browser` — connect only where used, via
   `scripts/install-mcp.sh <stack>` (writes the project's `.mcp.json`). Templates in `mcp/stacks/`.
 - **Anti-bloat settings** (deployed from `claude-code/settings-base.json` → `~/.claude/settings.json`):
-  `disableClaudeAiConnectors: true` (keeps claude.ai account connectors — Gmail, Drive, Figma, Higgsfield… — **out** of
-  Claude Code) and `env.ENABLE_TOOL_SEARCH=true` (defers large tool schemas, loading them on demand — `true`, not `auto`, because of the local proxy; rationale and measurement in `claude-code/settings-base.json`).
+  `env.ENABLE_TOOL_SEARCH=true` (defers large tool schemas, loading them on demand — `true`, not `auto`, because of the local proxy; rationale and measurement in `claude-code/settings-base.json`). claude.ai
+  connectors are left as you configured them.
 - **Cleanup:** deploy merges MCPs additively and never prunes; remove accumulated/dead globals with
   `scripts/prune-global-mcps.sh` (`--dead` drops `MCP_DOCKER` + `Prisma-Remote`).
 

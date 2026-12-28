@@ -137,7 +137,7 @@ Errors encountered and resolution:
 ## 5. Problem Solving
 Problems solved and troubleshooting in progress:
 - ✅ taste-skill integration (5 skills + routing rules)
-- ✅ Deploy to ~/.claude/ and ~/.cursor/
+- ✅ Deploy to ~/.claude/
 - ✅ Audit OBSIDIAN (FCP 6.5s bottleneck identified)
 - 🔄 In progress: agentic-ai-prompt-research patterns integration
 

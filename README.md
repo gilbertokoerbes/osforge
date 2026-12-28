@@ -2,9 +2,9 @@
 
 [![Version](https://img.shields.io/badge/version-5.1.0-blue)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![Archify](https://img.shields.io/badge/diagrams-Archify_v2.16.0-8A2BE2)](docs/ANALISE-ARCHIFY.md)
 
-**An AI-powered development framework: skills, agents, rules, hooks, commands, and a full library of specialists — the single source of truth for your global Claude Code (`~/.claude/`) and Cursor (`~/.cursor/`) configuration.**
+**An AI-powered development framework: skills, agents, rules, hooks, commands, and a full library of specialists — the single source of truth for your global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin) configuration.**
 
-25 specialized agents · 177 on-demand skills · 14 rules (Cursor: 11 always-on, 3 stack rules by file glob) · 9 spec commands · zero-token Python hooks · local SQLite state with a cross-project task board · 121 business specialists · local generative UI. Tuned for **Next.js + TypeScript + Prisma + Supabase + Bun**, with coverage for mobile, game dev, Rust, Python, and more.
+25 specialized agents · 177 on-demand skills · 5 rules (Antigravity, by file glob) · 9 spec commands · zero-token Python hooks · local SQLite state with a cross-project task board · 121 business specialists · local generative UI. Tuned for **Next.js + TypeScript + Prisma + Supabase + Bun**, with coverage for mobile, game dev, Rust, Python, and more.
 
 > *"Forging the development environment for AI-powered teams."*
 
@@ -79,18 +79,18 @@ flowchart LR
     direction TB
     SK["177 skills"]
     AG["25 agents"]
-    RU["14 rules"]
+    RU["5 rules (agy)"]
     CM["9 spec commands"]
     HK["11 hooks"]
     MC["1 global MCP + per-project stacks"]
     DBCLI["osforge-db CLI"]
   end
-  REPO -->|"./deploy.sh (com estado: nada seu é sobrescrito)"| HOME["~/.claude/ + ~/.cursor/"]
+  REPO -->|"./deploy.sh (com estado: nada seu é sobrescrito)"| HOME["~/.claude/ + agy plugin"]
   HOME --> CC["Claude Code"]
-  HOME --> CU["Cursor"]
+  HOME --> AGY["Antigravity CLI"]
   DBCLI -->|"~/.local/bin"| STATE[("~/.osforge/osforge.db<br/>SQLite + vector memory")]
   CC --> STATE
-  CU --> STATE
+  AGY --> STATE
 ```
 
 ### 2. Orchestration & the language boundary
@@ -176,7 +176,7 @@ cd osforge
 ./deploy.sh
 ```
 
-`deploy.sh` syncs everything to `~/.claude/` and `~/.cursor/` automatically (use `--dry-run` to preview, `--claude-only`/`--cursor-only` to scope, `--with-qdrant` to provision vector memory). See [USAGE.md](USAGE.md) for manual and advanced options.
+`deploy.sh` syncs everything to `~/.claude/` and `~/.gemini/config/plugins/osforge/` automatically (use `--dry-run` to preview, `--claude-only`/`--agy-only` to scope, `--with-qdrant` to provision vector memory). See [USAGE.md](USAGE.md) for manual and advanced options.
 
 **Next steps:**
 - **Usage and workflows** → [USAGE.md](USAGE.md)
@@ -211,9 +211,9 @@ Full index with triggers in [claude-code/SKILLS.md](claude-code/SKILLS.md). Main
 - **Meta & Context** — Systematic Debugging, Performance Profiling, Smart Model Dispatch, llmfit Advisor, Context Distillator, osforge-db, OSForge Canvas, System Diagrams (Archify), Stuck Recovery, Config Critique, Context Compact, Tool Safety Classifier, Evolve/Instinct.
 - **The Agency** — 121 AI specialists across 10 divisions + 32 marketing execution workflows.
 
-### 14 rules (Cursor: 11 always-on, 3 stack rules by file glob)
+### 5 rules (Antigravity, by file glob)
 
-TypeScript Strict, Code Style, Product Thinking (PDD), TDD Enforcement, Next.js Patterns, Security Mindset, Intelligent Routing, Anti-AI-Slop, Commit Conventions, Agent Skills Reference, Memory Hierarchy, Artifact Chain, Orchestrator Awareness, Plan Mode. (Claude Code equivalents live inside `claude-code/CLAUDE.md`.)
+TypeScript Strict, Code Style, Next.js Patterns, Security Mindset, Anti-AI-Slop: loaded only when a matching file is in context. General behaviour lives in `claude-code/CLAUDE.md` for Claude Code and in `agy/rules/AGENTS.md` for Antigravity. What the Antigravity plugin covers: [docs/AGY.md](docs/AGY.md).
 
 ### 9 spec commands (`/spec-*`)
 
@@ -224,7 +224,7 @@ TypeScript Strict, Code Style, Product Thinking (PDD), TDD Enforcement, Next.js 
 Run by the runtime — they consume no context tokens:
 
 - **GateGuard** (`gateguard.py`, PreToolUse Bash + UserPromptSubmit) — blocks only the irreversible/shared (`rm -rf`, `git push --force`, `reset --hard`, `clean -f`, SQL `DROP/TRUNCATE/DELETE`). An explicit confirmation from the user ("tem permissão", "pode executar", "go ahead", or a bare "sim"/"yes") opens the gate until the user's next message (15 min cap, `OSFORGE_GATEGUARD_GRANT_TTL`); `gateguard: sessão liberada` opens it for the whole session; negations never count. Kill-switch `OSFORGE_GATEGUARD=off`. A turn grant is only accepted as an answer to a denial in the last 10 min; a bare "ok" with nothing denied does not open the gate.
-- **scan-secrets** (`scan-secrets.sh` → `scan-secrets.py`) — blocks a commit/push whose staged diff adds a credential-looking line, and `rm -rf` aimed at `/`, `~` or a parent directory; reads both the Claude Code and the Cursor payload shapes.
+- **scan-secrets** (`scan-secrets.sh` → `scan-secrets.py`) — blocks a commit/push whose staged diff adds a credential-looking line, and `rm -rf` aimed at `/`, `~` or a parent directory.
 - **protect-tests** (`protect-tests.sh`) — warns when a test file is altered.
 - **observe → evolve** (`observe-capture.py`) — records session observations for `osforge-db evolve`.
 - **Auto-resume** (`session-resume.sh` / `session-save.py`) — SessionStart injects `osforge-db resume`; Stop writes `set-resume` automatically.
@@ -275,7 +275,7 @@ New skills follow a single standard — [`docs/SKILL-STANDARD.md`](docs/SKILL-ST
 | Deployment | Vercel · AWS |
 | Payments | Stripe · ASAAS |
 | Testing | Playwright · Bun test · Jest · pytest |
-| AI tools | Claude Code · Cursor |
+| AI tools | Claude Code · Antigravity CLI |
 
 **Accessory libraries** (commonly paired across the skills) — data/state: TanStack Query, SWR · forms: React Hook Form (+ Zod resolver) · charts: Recharts · theming: next-themes · icons: lucide-react · motion: Framer Motion, GSAP.
 

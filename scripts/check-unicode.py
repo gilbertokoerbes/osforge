@@ -20,7 +20,7 @@ Exit 0 when clean, 1 when any file has a hit. Text files only (by extension); bi
 import os
 import sys
 
-TEXT_EXT = {".md", ".mdc", ".txt", ".json", ".yaml", ".yml", ".toml", ".py", ".sh", ".ts", ".js",
+TEXT_EXT = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".py", ".sh", ".ts", ".js",
             ".tsx", ".jsx", ".html", ".css", ".tsv", ".csv", ".prisma", ".sql", ".mjs", ".cjs", ""}
 DEFAULT_ROOTS = ["skills", "agents", "rules", "claude-code", "docs", "hooks", "scripts", "commands", "mcp"]
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".osforge", "outputs", "_deprecated"}

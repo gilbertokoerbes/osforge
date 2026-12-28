@@ -1,7 +1,6 @@
 #!/bin/bash
-# Hook: Stop (Claude Code) / stop (Cursor)
+# Hook: Stop (Claude Code)
 # Claude Code payload: { hook_event_name: "Stop", stop_hook_active, session_id, transcript_path }
-# Cursor payload:      { status, ... }
 # Notifica via osascript (macOS; silencioso em outros SOs) e registra em ~/.osforge/logs/hooks.log.
 #
 # B-007 (E-A13): `stop_hook_active` é TRUE só quando o Claude Code já está continuando
@@ -23,7 +22,6 @@ is_claude = bool(d.get("hook_event_name")) or "transcript_path" in d or "stop_ho
 active = str(d.get("stop_hook_active", "")).lower() == "true"
 print("IS_CLAUDE={}".format("1" if is_claude else "0"))
 print("ACTIVE={}".format("1" if active else "0"))
-print("CURSOR_STATUS={}".format(str(d.get("status", "")).replace("\"", "")[:20]))
 ' 2>/dev/null)"
 
 LOG_DIR="${OSFORGE_LOG_DIR:-$HOME/.osforge/logs}"
@@ -35,11 +33,5 @@ notify() { command -v osascript >/dev/null 2>&1 && osascript -e "display notific
 if [ "${IS_CLAUDE:-0}" = "1" ] && [ "${ACTIVE:-0}" != "1" ]; then
   notify "Claude Code" "Agente concluiu a tarefa ✅" "Glass"
   echo "{\"timestamp\": \"$timestamp\", \"event\": \"agent_stop\", \"source\": \"claude_code\"}" >> "$LOG" 2>/dev/null
-elif [ "${CURSOR_STATUS:-}" = "completed" ]; then
-  notify "Cursor Agent" "Task concluída com sucesso ✅" "Glass"
-  echo "{\"timestamp\": \"$timestamp\", \"event\": \"agent_stop\", \"source\": \"cursor\", \"status\": \"completed\"}" >> "$LOG" 2>/dev/null
-elif [ "${CURSOR_STATUS:-}" = "error" ]; then
-  notify "Cursor Agent" "Task falhou ❌" "Basso"
-  echo "{\"timestamp\": \"$timestamp\", \"event\": \"agent_stop\", \"source\": \"cursor\", \"status\": \"error\"}" >> "$LOG" 2>/dev/null
 fi
 exit 0

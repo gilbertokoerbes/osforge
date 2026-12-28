@@ -5,7 +5,7 @@ steps in the commands/skills themselves to one line each — this file holds the
 
 ## Engine location and version
 
-- Engine: `~/.claude/skills/archify/` (Cursor: `~/.cursor/skills/archify/`), installed by
+- Engine: `~/.claude/skills/archify/` (Antigravity: `skills/archify/` inside the plugin), installed by
   `deploy.sh` at the tag pinned in `ARCHIFY_VERSION`. Check: `node <engine>/bin/archify.mjs doctor`.
 - Report the version from `<engine>/skill-release.json` (`.version`) in every receipt line.
 - Never `npm install` inside the engine; it has no runtime dependencies.

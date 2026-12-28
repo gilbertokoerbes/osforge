@@ -1,6 +1,6 @@
 # cases.tsv — contratos de hook (B-006). Colunas separadas por TAB:
 #   id	harness	event	hook	fixture	expect	[env]
-# harness: claude-code | cursor.  event: como no JSON de hooks (Claude Code: PreToolUse…; Cursor: beforeShellExecution…).
+# harness: claude-code | agy.  event: como no JSON de hooks de cada um.
 # hook: substring do comando no JSON de hooks (basename do script). "*" = todos os hooks daquele evento.
 # fixture: caminho relativo a tests/hooks/fixtures/. Tokens __HOME__ e __FIXTURES__ são substituídos.
 # expect (Claude Code): deny | allow | block | context | silent | any
@@ -9,7 +9,8 @@
 #   context     → stdout JSON com hookSpecificOutput.additionalContext (ou texto plano em SessionStart)
 #   silent      → stdout vazio
 #   any         → só as invariantes (exit 0; stdout vazio ou JSON válido; nada escrito fora do sandbox)
-# expect (Cursor): deny | allow (campo permission) | silent | any
+# expect (agy): deny | force_ask | block (Stop: decision=continue) | context (injectSteps) | silent | any
+#   Em todo caso agy: só chaves documentadas, e nunca {} ou "allow" em PreToolUse (pularia a permissão do agy).
 # env (OPCIONAL, 7ª coluna): "KEY=VALUE;KEY2=VALUE2", aplicado só ao(s) comando(s) desse caso.
 #   "GEN:<nome>" gera o arquivo em tempo de execução (ver GENERATORS em run-contracts.sh) —
 #   necessário para osforge.quota.v1, cujo `at`/`resets_at` precisam ser recentes na hora do teste.
@@ -67,10 +68,25 @@ CC-95	claude-code	PreToolUse	*	claude-code/payload-garbage.json	any
 CC-96	claude-code	Stop	*	claude-code/payload-garbage.json	any
 CC-97	claude-code	PreToolUse	*	__BIG__	any
 CC-98	claude-code	Stop	*	__BIG__	any
-# ── Cursor
-CU-01	cursor	beforeShellExecution	scan-secrets	cursor/beforeShellExecution-rm-home.json	deny
-CU-02	cursor	beforeShellExecution	scan-secrets	cursor/beforeShellExecution-ls.json	allow
-CU-03	cursor	afterFileEdit	protect-tests	cursor/afterFileEdit-test.json	silent
-CU-04	cursor	stop	notify-done	cursor/stop-completed.json	silent
-CU-05	cursor	sessionStart	canvas-autostart	cursor/sessionStart.json	any
-CU-90	cursor	beforeShellExecution	*	claude-code/payload-garbage.json	any
+# ── Antigravity (agy), via agy-bridge.py. AG-10→AG-12 são uma sequência: aviso enfileirado, entregue, entregue só uma vez.
+AG-01	agy	PreToolUse	*	agy/pretooluse-rm-home.json	deny
+AG-02	agy	PreToolUse	*	agy/pretooluse-reset-hard.json	deny
+AG-03	agy	PreToolUse	*	agy/pretooluse-ls.json	silent
+AG-10	agy	PostToolUse	*	agy/posttooluse-edit-test.json	silent
+AG-11	agy	PreInvocation	*	agy/preinvocation.json	context
+AG-12	agy	PreInvocation	*	agy/preinvocation.json	silent
+AG-13	agy	PostToolUse	*	agy/posttooluse-view-skill.json	silent
+AG-20	agy	SessionStart	*	agy/sessionstart.json	any
+AG-30	agy	Stop	*	agy/stop.json	silent
+AG-31	agy	Stop	*	agy/stop-active.json	silent
+AG-90	agy	PreToolUse	*	claude-code/payload-garbage.json	any
+AG-91	agy	PreToolUse	*	claude-code/payload-not-object.json	any
+AG-92	agy	PostToolUse	*	claude-code/payload-garbage.json	any
+AG-93	agy	PostToolUse	*	claude-code/payload-not-object.json	any
+AG-94	agy	PreInvocation	*	claude-code/payload-garbage.json	any
+AG-95	agy	PreInvocation	*	claude-code/payload-not-object.json	any
+AG-96	agy	SessionStart	*	claude-code/payload-garbage.json	any
+AG-97	agy	SessionStart	*	claude-code/payload-not-object.json	any
+AG-98	agy	Stop	*	claude-code/payload-garbage.json	any
+AG-99	agy	Stop	*	claude-code/payload-not-object.json	any
+AG-100	agy	PreToolUse	*	__BIG__	any

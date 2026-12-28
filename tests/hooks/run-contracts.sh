@@ -4,7 +4,7 @@
 # =============================================================================
 #
 # Para cada linha de cases.tsv: pega a STRING DE COMANDO REAL do JSON de hooks
-# (hooks/hooks-claude-code.json ou hooks/hooks.json), roda com a fixture no stdin,
+# (hooks/hooks-claude-code.json, ou agy/hooks.json do plugin já montado), roda com a fixture no stdin,
 # HOME/TMPDIR/estado num sandbox, e confere:
 #   1. exit code 0                        — um hook nunca derruba a sessão
 #   2. stdout vazio OU JSON válido         — inclusive com payload de 1 MB e payload que não é objeto
@@ -19,7 +19,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ONLY="${2:-}"; [[ "${1:-}" == "--only" ]] || ONLY=""
 
 SANDBOX="$(mktemp -d)"; trap 'rm -rf "$SANDBOX"' EXIT
-export HOME="$SANDBOX/home"; mkdir -p "$HOME/.claude/hooks" "$HOME/.cursor/hooks" "$HOME/proj" "$SANDBOX/tmp"
+export HOME="$SANDBOX/home"; mkdir -p "$HOME/.claude/hooks" "$HOME/proj" "$SANDBOX/tmp"
 export TMPDIR="$SANDBOX/tmp" OSFORGE_GATEGUARD_STATE_DIR="$SANDBOX/gg" OSFORGE_LOG_DIR="$SANDBOX/logs"
 export OSFORGE_HOOK_DEBUG=1
 # Nunca falar com um Canvas real nem com o banco real: o contrato é do hook, não do ambiente.
@@ -30,8 +30,11 @@ unset CLAUDE_SESSION_ID CLAUDE_PROJECT_DIR CLAUDE_TRANSCRIPT_PATH
 # from it (project_id, scrub, quota) must see the same layout here as in production, or its
 # import fails silently and the test passes for the wrong reason (fail-open, not "no data").
 cp "$ROOT"/hooks/*.sh "$ROOT"/hooks/*.py "$HOME/.claude/hooks/"; cp -r "$ROOT"/hooks/lib "$HOME/.claude/hooks/"
-cp "$ROOT"/hooks/*.sh "$ROOT"/hooks/*.py "$HOME/.cursor/hooks/"; cp -r "$ROOT"/hooks/lib "$HOME/.cursor/hooks/"
-chmod +x "$HOME"/.claude/hooks/*.sh "$HOME"/.claude/hooks/*.py "$HOME"/.cursor/hooks/*.sh "$HOME"/.cursor/hooks/*.py
+# Antigravity: o plugin inteiro, montado como no deploy, porque os comandos são relativos a ele.
+AGY_PLUGIN="$HOME/.gemini/config/plugins/osforge"; export AGY_PLUGIN OSFORGE_AGY_STATE_DIR="$SANDBOX/agy"
+python3 "$ROOT/scripts/build-agy-plugin.py" --out "$AGY_PLUGIN" >/dev/null || { echo "FALHOU: plugin do agy não montou"; exit 1; }
+rm "$AGY_PLUGIN/canvas/server.ts"   # senão o SessionStart subiria um servidor Canvas de verdade na máquina
+chmod +x "$HOME"/.claude/hooks/*.sh "$HOME"/.claude/hooks/*.py
 
 ROOT="$ROOT" ONLY="$ONLY" SANDBOX="$SANDBOX" python3 - <<'PY'
 import json, os, re, subprocess, sys, time, glob
@@ -41,13 +44,19 @@ HOME = os.environ["HOME"]
 start = time.time() - 1
 
 cc = json.load(open(os.path.join(ROOT, "hooks/hooks-claude-code.json")))["hooks"]
-cu = json.load(open(os.path.join(ROOT, "hooks/hooks.json")))["hooks"]
+AGY = os.environ["AGY_PLUGIN"]
+# agy: {"<nome>": {"enabled"?, "<Evento>": [grupo ou handler]}} → mesma forma do Claude Code
+ag = {}
+for spec in json.load(open(os.path.join(AGY, "hooks.json"))).values():
+    for ev, entries in spec.items():
+        if isinstance(entries, list):
+            ag.setdefault(ev, []).extend(entries)
 
 def commands(harness, event, hook):
-    conf = cc if harness == "claude-code" else cu
+    conf = cc if harness == "claude-code" else ag
     out = []
     for entry in conf.get(event, []):
-        # Claude Code: {"matcher", "hooks": [{"command"}]} · Cursor: {"command"}
+        # Claude Code: {"matcher", "hooks": [{"command"}]} · agy fora de Pre/PostToolUse: {"command"}
         hs = entry.get("hooks") if isinstance(entry.get("hooks"), list) else [entry]
         for h in hs:
             cmd = h.get("command", "")
@@ -100,15 +109,32 @@ def resolve_env(env_spec, cid):
         out[k] = v
     return out
 
+# Chaves aceitas pelo agy (hooks.md): qualquer outra invalida a resposta inteira.
+AGY_KEYS = {"PreToolUse": {"decision", "reason", "permissionOverrides", "overwrite"},
+            "PostToolUse": {"overwriteResult"}, "SessionStart": {"injectSteps"},
+            "PreInvocation": {"injectSteps", "terminationBehavior"}, "Stop": {"decision", "reason"}}
+
+def verdict_agy(event, out):
+    if set(out) - AGY_KEYS[event]:
+        return "unknown-keys"
+    for s in out.get("injectSteps", []):
+        if list(s) != ["systemMessage"] or not isinstance(s["systemMessage"].get("systemMessage"), str):
+            return "bad-step"
+    if out.get("injectSteps"):
+        return "context"
+    if event == "PreToolUse":     # {} e "allow" pulariam a pergunta de permissão do próprio agy
+        return out.get("decision") if out.get("decision") in ("deny", "force_ask") else "auto-allow"
+    return "block" if out.get("decision") == "continue" else "silent"
+
 def verdict(harness, event, out):
     if out is None:
         return "silent"
     if out == "INVALID":
         return "invalid-json"
     if out == "TEXT":
-        return "context" if event in ("SessionStart", "sessionStart") else "text"
-    if harness == "cursor":
-        return out.get("permission") or ("silent" if not out else "json")
+        return "context" if event == "SessionStart" and harness == "claude-code" else "text"
+    if harness == "agy":
+        return verdict_agy(event, out)
     hso = out.get("hookSpecificOutput") or {}
     if hso.get("permissionDecision") == "deny":
         return "deny"
@@ -148,13 +174,13 @@ for line in open(os.path.join(ROOT, "tests/hooks/cases.tsv"), encoding="utf-8"):
     case_env = resolve_env(env_spec, cid)
     for cmd in cmds:
         total += 1
-        name = os.path.basename(cmd.split()[-1])
+        name = "agy-bridge.py" if harness == "agy" else os.path.basename(cmd.split()[-1])
         before = tmp_snapshot()
         run_env = dict(os.environ)
         run_env.update(case_env)
         try:
             r = subprocess.run(["bash", "-c", cmd], input=payload, capture_output=True, text=True, timeout=20,
-                               cwd=os.path.join(HOME, "proj"), env=run_env)
+                               cwd=AGY if harness == "agy" else os.path.join(HOME, "proj"), env=run_env)
             rc, so = r.returncode, r.stdout.strip()
         except subprocess.TimeoutExpired:
             rc, so = "timeout", ""
@@ -166,11 +192,13 @@ for line in open(os.path.join(ROOT, "tests/hooks/cases.tsv"), encoding="utf-8"):
                 if not isinstance(out, dict):
                     out = "INVALID"
             except Exception:
-                out = "TEXT" if (event in ("SessionStart", "sessionStart") and "{" not in so) else "INVALID"
+                out = "TEXT" if (event == "SessionStart" and harness == "claude-code" and "{" not in so) else "INVALID"
         got = verdict(harness, event, out)
         problems = []
         if rc != 0:
             problems.append(f"exit={rc}")
+        if got in ("unknown-keys", "bad-step", "auto-allow", "text"):
+            problems.append(f"fora do contrato: {got}")
         if out == "INVALID":
             problems.append("stdout não é JSON")
         if expect not in ("any",):

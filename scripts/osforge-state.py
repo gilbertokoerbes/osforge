@@ -258,7 +258,7 @@ def cmd_apply(a):
         # skipped-user-owned: not recorded
 
     # prune: recorded before, absent now — only under the roots this run deployed
-    # (--claude-only must not touch what a previous run wrote under ~/.cursor)
+    # (--claude-only must not touch what a previous run wrote under the agy plugin)
     roots = [expand(r).rstrip("/") for r in (a.prune_under or [])]
     for dst, rec in prev_files.items():
         if dst in seen:

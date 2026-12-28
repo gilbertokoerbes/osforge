@@ -43,6 +43,7 @@ jobs:
           python3 scripts/check-counts.py
           python3 scripts/check-unicode.py
           python3 scripts/check-portability.py
+          python3 scripts/build-agy-plugin.py --check
       - name: Offline tests
         run: |
           set -e
@@ -51,6 +52,7 @@ jobs:
           ./tests/test-gateguard-sql.sh
           ./tests/test-scan-secrets.sh
           ./tests/hooks/run-contracts.sh
+          ./tests/test-agy-bridge.sh
           ./tests/test-route-guard-race.sh
           ./tests/test-session-continuity.sh
           ./tests/test-memory-recall.sh
@@ -84,3 +86,5 @@ jobs:
           ./scripts/run-trigger-eval.sh --dry >/dev/null
       - name: Deploy lifecycle (state, drift, prune, uninstall, restore) in a seeded HOME
         run: ./tests/test-deploy-lifecycle.sh
+      - name: Antigravity plugin deploy (agy itself is not on the runner, so validate is skipped)
+        run: ./tests/test-agy-deploy.sh
