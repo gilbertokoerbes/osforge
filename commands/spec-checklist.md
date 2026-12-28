@@ -41,10 +41,10 @@ The argument passed after `/spec-checklist` is the feature. If empty, ask which 
 - [ ] [error cases listed in the contracts]
 
 ## Security
-- [ ] Server Action checks authentication before any operation
-- [ ] Inputs validated with Zod at the entry point
+- [ ] Every entry point checks authentication before any operation
+- [ ] Inputs validated with the project's schema library at the entry point
 - [ ] Sensitive data not exposed in error messages
-- [ ] [context-specific checks: RLS, multi-tenancy, etc.]
+- [ ] [context-specific checks: tenant isolation, permissions, etc.]
 
 ## Performance
 - [ ] No unnecessary fetch waterfalls
@@ -52,15 +52,16 @@ The argument passed after `/spec-checklist` is the feature. If empty, ask which 
 - [ ] [specific checks identified in the design]
 
 ## Code Quality
-- [ ] `bun test` — 0 failures
-- [ ] `bun run build` — exit 0, no TypeScript errors
-- [ ] Lint passes with no errors (`bun run lint`)
+- [ ] `<pm> test` — 0 failures
+- [ ] `<pm> run build` — exit 0, no TypeScript errors
+- [ ] Lint passes with no errors (`<pm> run lint`)
 - [ ] All ACs mapped to tasks in tasks.md have completed tasks
 ```
 
 4. **Confirm**: Present the checklist. Ask whether there are additional criteria to include before starting implementation or validation.
 
 ## Rules
+- `<pm>` is the package manager of the project's lockfile. Replace every sample command with the project's real one
 - Each checklist item must be verifiable without ambiguity (yes/no, pass/fail)
 - Never use "works correctly" as a criterion — describe the expected behavior
 - If spec.md has no clear AC for an expected behavior, record it in the checklist and flag it to update the spec

@@ -50,7 +50,7 @@ against a partial set is worse than no gate — it issues a PASS that nobody re-
 - [ ] Do the architecture patterns not conflict with existing rules?
 
 **Security and Compliance:**
-- [ ] RLS policies planned for new data models?
+- [ ] Tenant isolation planned for new data models?
 - [ ] LGPD considered for personal data?
 - [ ] Do auth flows cover all roles?
 

@@ -17,8 +17,20 @@ All notable changes to OSForge are recorded here. The format follows
   when a file would exceed agy's limits. `hooks/agy-bridge.py` runs the existing hooks under agy's
   contract. What is ported, partial and missing: `docs/AGY.md`.
 - `install-skill --agy` installs into `.agents/skills/`.
+- **Stack packs (ADR-020).** `install-skill --pack <name>` installs the skills listed in
+  `packs/<name>.txt`; `--packs` lists them. First pack: `nextjs-supabase`.
+- **GateGuard covers infrastructure**: Terraform/OpenTofu/Terragrunt apply and destroy, destructive
+  AWS, gcloud and Azure calls, Serverless, CDK, SAM, Pulumi, kubectl, Helm, Docker volumes and npm
+  scripts that migrate or deploy production. It now also sees `rm` and `git` behind a newline, a
+  wrapper (`env`, `timeout`) or `bash -c`.
+- `scripts/check-stack-neutral.py` keeps stack defaults out of the core.
 
 ### Changed
+- **The core is stack-neutral (ADR-020).** Agents, rules, `spec-*` commands and core skills detect the
+  stack from the project instead of assuming Next.js, Supabase, Bun and Vercel. Row-level policies are
+  required for tenants that share tables, not for a schema or database per tenant.
+- **Breaking for Next.js/Supabase projects:** `nextjs-react-expert`, `frontend-ui-system` and the
+  `nextjs-patterns` rule left the core. Run `install-skill --pack nextjs-supabase` in each project.
 - claude.ai connectors are no longer turned off: `disableClaudeAiConnectors` left
   `settings-base.json`. An existing install keeps the key; remove it from `~/.claude/settings.json`
   to get the connectors back.

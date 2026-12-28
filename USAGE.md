@@ -32,7 +32,7 @@ Complete installation, configuration, and day-to-day usage instructions.
 Novo no OSForge? Leia nesta ordem:
 
 1. **Este USAGE.md §1-2** — instalação e deploy
-2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 177 skills
+2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 178 skills
 3. **[`claude-code/CLAUDE.md`](claude-code/CLAUDE.md)** — orquestração de sessão, workflow de agentes, regras globais
 
 > **1 sessão = 1 projeto.** Nunca misture projetos em uma única sessão Claude Code — polui o contexto, duplica prompts de permissão e degrada a precisão do `resume`. Abra uma sessão-sede em `~/Development/osforge` para planejamento e uma sessão-satélite por projeto para execução. Detalhes completos em [§10](#10-operação-multi-projeto--sessão-sede-e-satélites).
@@ -142,7 +142,7 @@ selects the old copy/rsync path for one release.
 
 **Antigravity CLI (`~/.gemini/config/plugins/osforge/`)**
 - Builds a native plugin from the same sources (`scripts/build-agy-plugin.py`): core skills, `spec-*`
-  commands as skills, agents, hooks, Context7, and `AGENTS.md` plus 5 rules by file glob
+  commands as skills, agents, hooks, Context7, and `AGENTS.md` plus 4 rules by file glob
 - Never edits `~/.gemini/config/config.json`: turning the plugin on or off is yours to do in agy
 - What is ported, partial and missing: `docs/AGY.md`
 
@@ -181,6 +181,21 @@ Just describe what you need. Claude identifies and applies the skill automatical
 "Use the security best practices skill"
 "Activate smart-model-dispatch"
 ```
+
+### Stack packs (per project)
+
+The core names no stack: agents detect the framework, package manager, database and deploy target from the project
+(ADR-020). Conventions of a stack are skills, grouped in `packs/<name>.txt` and installed inside the project:
+
+```bash
+install-skill --packs                          # list the packs
+install-skill --pack nextjs-supabase           # Claude Code: .claude/skills/
+install-skill --agy --pack nextjs-supabase     # Antigravity: .agents/skills/
+```
+
+To add a pack, write `skills/stack-<name>/SKILL.md` and list it, with any related skills, one per line in
+`packs/<name>.txt`. The first line is a comment with the description that `--packs` shows. Agents and skills defined by
+the project win over the generic ones with the same role.
 
 ### Skills reference by category
 
@@ -342,13 +357,12 @@ Agents are personalities with a defined mission. Activated explicitly or via the
 ## 5. Rules (Antigravity)
 
 `agy/rules/AGENTS.md` is always on in Antigravity, like `claude-code/CLAUDE.md` in Claude Code. The
-5 rules below carry `trigger: glob` and load only when a matching file is in context:
+4 rules below carry `trigger: glob` and load only when a matching file is in context:
 
 | Rule | Effect |
 |---|---|
 | `typescript-strict` | Enforces `strict: true`, prohibits `any`, `enum`, `export default` |
 | `code-style` | Naming conventions, import order, product thinking |
-| `nextjs-patterns` | Next.js 15+, React 19, Prisma, Supabase and shadcn/ui patterns |
 | `security-mindset` | Fail-secure defaults, checklist by context, rationalisations to reject |
 | `anti-ai-slop` | Avoids generic aesthetics in frontend output |
 
@@ -547,7 +561,10 @@ chmod +x ~/.claude/hooks/*
 - Kill-switch: `OSFORGE_GATEGUARD=off` desativa para automações CI
 - Loga negativas e liberações em `~/.osforge/gateguard/denials.log`
   (`BASH-DESTRUCTIVE`, `GRANT-GRANT`/`GRANT-SESSION`/`GRANT-REVOKE`, `GRANT-ALLOW`)
-- Testes: `tests/test-gateguard-sql.sh` (detector SQL) e `tests/test-gateguard-grant.sh` (liberação)
+- Infraestrutura e nuvem: `terraform apply`/`destroy`, `aws … delete-*`/`s3 rm`, `serverless remove`, `kubectl delete`,
+  `helm uninstall`, `docker compose down -v` e scripts npm de produção (`*:prod` com migrate/deploy/db). `terraform plan`
+  passa. Limite: scripts e alvos de Makefile são opacos (`./deploy.sh`), então a proteção de produção são as credenciais
+- Testes: `tests/test-gateguard-sql.sh` (detector SQL), `tests/test-gateguard-infra.sh` (infraestrutura) e `tests/test-gateguard-grant.sh` (liberação)
 
 **`notify-done.sh`** (Stop)
 - Envia notificação macOS via AppleScript quando o agente para normalmente (`stop_hook_active=false`;
@@ -1272,7 +1289,7 @@ Conflict = the more specific level wins.
 To maximize cache hits on the Anthropic API, content splits into two blocks:
 
 - **🔒 Cacheable prefix (stable):** identity + safety (`~/.claude/CLAUDE.md`, top), `settings.json` (permissions/hooks),
-  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 177 skills).
+  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 178 skills).
   **Keep it stable** — changing it invalidates every session's cache.
 - **🌊 Dynamic suffix (changes per session):** on-demand loaded skills, memory (`CLAUDE.local.md`, `.osforge/`),
   environment context (OS/dir/git), language preferences, active MCP instructions, context-window guidelines.

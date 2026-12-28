@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: "**/*.ts,**/*.tsx,**/api/**,**/.env*"
-description: "Security as a permanent property of the code — fail-secure defaults, checklist by context, rationalizations to reject. Apply in Server Actions, API routes, auth, env handling and code review."
+description: "Security as a permanent property of the code — fail-secure defaults, checklist by context, rationalizations to reject. Apply in API entry points, auth, env handling and code review."
 ---
 
 # Security — Permanent Mindset
@@ -31,10 +31,10 @@ const SECRET = process.env.KEY!
 ## Security Checklist by Context
 
 ### Auth & Sessions
-- Validate authentication and authorization at **every** entry point — Server Actions, API routes, middleware
-- Server Actions are accessible by any HTTP client — treat them as public endpoints
+- Validate authentication and authorization at **every** entry point — routes, handlers, actions, webhooks, middleware
+- Treat every function reachable over the network as a public endpoint
 - Expire sessions appropriately; do not trust tokens without server-side validation
-- RLS on Supabase: validate policies for all tables with sensitive or multi-tenant data
+- Tenant data: verify that the project's isolation model holds (see below)
 
 ### Input & Data
 - Validate and sanitize all user input with Zod **at the entry point**
@@ -56,7 +56,7 @@ When reviewing code (Part 12.3):
 - [ ] **Readability**: Clear names? Single responsibility? Justified complexity? Files ≤300 lines?
 - [ ] **Tests**: Adequate coverage? Do tests test behavior, not implementation?
 - [ ] **DRY**: Duplication detected? Extraction opportunities?
-- [ ] **Accessibility**: shadcn components used correctly? ARIA labels? Keyboard navigation?
+- [ ] **Accessibility**: components used correctly? ARIA labels? Keyboard navigation?
 
 ---
 
@@ -75,15 +75,10 @@ These are common excuses that open gaps. Reject them all:
 
 ---
 
-## RLS on Supabase — Mandatory Rule
+## Tenant Isolation
 
-When the project uses Supabase, **always** validate that RLS policies are created for all tables with sensitive or multi-tenant data.
+Find out how the project separates tenants, and keep that model:
 
-When starting work on a Supabase project, use the Supabase MCP to check the current state of the policies. If you identify tables without adequate policies, propose creating them considering:
-
-- Existing user roles (anonymous, authenticated, admin)
-- The multi-tenancy model (per user, per organization, hybrid)
-- Operations allowed per role and table (SELECT, INSERT, UPDATE, DELETE)
-- The column that identifies the owner or tenant of the record
-
-RLS policies are the last line of defense against data leakage between tenants. The absence of RLS allows malformed queries or injection attacks to access unauthorized data, even if the application filters correctly.
+- **Shared tables**: a tenant filter in every query, plus row-level policies where the database and access path support them.
+- **Schema or database per tenant**: the connection is chosen from the verified identity, never from client input. Row-level policies are not required, so do not report their absence as a finding.
+- **Either way**: a test proves that tenant A cannot read or change tenant B's data.

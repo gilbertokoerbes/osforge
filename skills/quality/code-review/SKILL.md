@@ -49,15 +49,15 @@ it never read.
 - [ ] Interfaces/types exported when necessary?
 - [ ] Zod schemas for external inputs?
 
-**Next.js Patterns:**
+**Next.js Patterns (only on Next.js projects):**
 - [ ] Server vs Client Components correct?
 - [ ] Server Actions vs API Routes per the project's pattern?
 - [ ] Metadata/SEO configured (for pages)?
 - [ ] Error boundaries and loading states?
 
-**Database/Supabase:**
-- [ ] Prisma queries efficient (no N+1)?
-- [ ] RLS policies covering new data?
+**Database:**
+- [ ] Queries efficient (no N+1)?
+- [ ] Tenant isolation covers the new data (in the project's model)?
 - [ ] Migrations reversible?
 - [ ] Indexes for frequent queries?
 
@@ -122,5 +122,5 @@ If APPROVED: may include optional suggestions to improve.
 - **Focusing only on style issues**: code style review (imports, naming) is Low priority. Security issues, incorrect business logic and N+1 queries are High priority. Don't invest 80% of the review in formatting problems.
 - **Not invoking edge-case-hunter**: for diffs >20 lines, edge-case-hunter is mandatory — it finds cases that manual review routinely misses (null values, empty strings, concurrency, pagination limits).
 - **APPROVED with "optional suggestions" that are critical**: if an issue is critical for security or correctness, it must be CHANGES_REQUESTED, not APPROVED with a note. The distinction matters for the PR workflow.
-- **Not checking the impact of schema changes**: every change in `prisma/schema.prisma` requires verification of: (1) the generated migration, (2) impacted RLS policies, (3) queries that may break with the new schema.
-- **Ignoring `bun tsc --noEmit`**: always mention whether the type-check passes. TypeScript errors silenced with `@ts-ignore` or `any` are red flags that must appear in the review report.
+- **Not checking the impact of schema changes**: every change in `prisma/schema.prisma` requires verification of: (1) the generated migration, (2) impact on tenant isolation, (3) queries that may break with the new schema.
+- **Ignoring `tsc --noEmit`**: always mention whether the type-check passes. TypeScript errors silenced with `@ts-ignore` or `any` are red flags that must appear in the review report.

@@ -468,3 +468,25 @@ de-duplication (still unsafe in subagents).
 **Consequences.** agy sessions do not save the resume point by themselves and the route line is not
 enforced (`docs/AGY.md`). Cursor users stay on v5.3.1. ADR-006 (absolute hook paths) now concerns
 Claude Code only: agy runs plugin hooks from the plugin directory, with relative paths.
+
+## ADR-020: A stack-neutral core, with stack conventions in per-project packs
+
+**Context.** The core assumed Next.js, Supabase, Bun and Vercel. On another stack this was not only noise.
+It asked for row-level policies in systems with one database per tenant, ran `bun` in npm projects and
+designed Server Actions for REST back ends. Those rules were loaded in every session.
+
+**Decision.**
+1. **Detect, never assume.** Always-on instructions, agents and `spec-*` commands read the stack from the
+   project's rules, manifests, lockfile and infrastructure code. `<pm>` stands for its package manager.
+2. **Tenant isolation, not RLS.** The requirement is isolation, proven by a test. Row-level policies are
+   how shared tables get it.
+3. **A pack is a list of skills.** `packs/<name>.txt`, installed by `install-skill --pack`. No new format,
+   no deploy step, and it works in both harnesses.
+4. **GateGuard rules stay global.** `terraform destroy` is dangerous whether or not a pack is installed.
+5. **Checked in CI** by `scripts/check-stack-neutral.py`.
+
+**Alternatives rejected.** Glob rules per stack (`**/*.ts` matches every TypeScript project); detecting the
+stack in a hook and injecting a pack (one more moving part for something decided once per project).
+
+**Consequences.** Next.js/Supabase projects install the pack once. Some specialist agents keep examples of
+that stack, under a note that limits them to projects that use it.

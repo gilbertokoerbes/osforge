@@ -47,10 +47,12 @@ Rule of thumb: if a worker, skill, file, or artifact could read it, it is Englis
 - Minimum necessary complexity — don't impose process that doesn't add value.
 - Respect project-context.md as the source of truth for the stack.
 
-## Reference Stack
+## Stack
 
-Next.js App Router, TypeScript strict, Prisma, Supabase, Bun, shadcn/ui, Vercel.
-Always confirm against project-context.md if it exists — it may diverge.
+There is no default stack. Detect it, in this order: project rules (`CLAUDE.md`, `AGENTS.md`), `project-context.md`,
+manifests and lockfile, infrastructure code. The lockfile names the package manager; never introduce a second one.
+A new project has no stack yet: ask. Stack conventions come from packs (`install-skill.sh --packs`) installed per project,
+and project agents and skills win over the generic ones of the same role.
 
 ---
 
@@ -656,8 +658,8 @@ Planning skill output (markdown)
 ### Engineering & Code
 | Agent | Role |
 |--------|-------|
-| `frontend-engineer` | React, Next.js, shadcn/ui, Server Components |
-| `backend-engineer` | Prisma, Supabase, Server Actions, APIs |
+| `frontend-engineer` | UI components, state, styling, accessibility |
+| `backend-engineer` | APIs, handlers, data access, tenant isolation |
 | `database-architect` | Schema design, indexing, migrations, ORM |
 | `mobile-developer` | React Native, Flutter, mobile-first |
 | `game-developer` | Game mechanics, engines, platforms |

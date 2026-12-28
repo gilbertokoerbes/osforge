@@ -1,9 +1,3 @@
----
-trigger: glob
-globs: "**/*.ts,**/*.tsx,**/prisma/**"
-description: "Mandatory patterns for Next.js 15+, React 19, Prisma 6, Supabase, shadcn/ui and MCPs — apply in every implementation on the stack"
----
-
 # Technical Stack and Next.js Patterns
 
 ## Mandatory Technologies
@@ -184,3 +178,16 @@ src/
 - [ ] Relevant tests pass
 - [ ] Prisma Client generated (if the schema changed)
 - [ ] Build completes without errors (on release branches)
+
+## RLS on Supabase — Mandatory Rule
+
+When the project uses Supabase, **always** validate that RLS policies are created for all tables with sensitive or multi-tenant data.
+
+When starting work on a Supabase project, use the Supabase MCP to check the current state of the policies. If you identify tables without adequate policies, propose creating them considering:
+
+- Existing user roles (anonymous, authenticated, admin)
+- The multi-tenancy model (per user, per organization, hybrid)
+- Operations allowed per role and table (SELECT, INSERT, UPDATE, DELETE)
+- The column that identifies the owner or tenant of the record
+
+RLS policies are the last line of defense against data leakage between tenants. The absence of RLS allows malformed queries or injection attacks to access unauthorized data, even if the application filters correctly.

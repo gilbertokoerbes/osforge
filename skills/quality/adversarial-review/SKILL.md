@@ -50,7 +50,7 @@ Areas of attack (adapt to the content type):
 
 **For schemas/configs:**
 - Integrity: foreign keys, constraints, defaults
-- RLS: policies covering all access scenarios
+- Tenant isolation: holds in every access scenario
 - Migrations: backward compatibility, data loss risk
 
 There is **no quota of findings**: a target count is exactly what makes a reviewer manufacture

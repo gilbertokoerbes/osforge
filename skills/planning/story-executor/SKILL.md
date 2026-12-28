@@ -69,10 +69,10 @@ done — not assumed done because the wave scheduler dispatched this story.
 For each task in the story:
 
 **a) Identify the most appropriate OSForge skill:**
-- Schema change → `prisma-expert`
-- UI component → `frontend-ui-system`, `nextjs-react-expert`
+- Schema change → `database-design` (`prisma-expert` on Prisma)
+- UI component → `frontend-design` (`nextjs-react-expert`, `frontend-ui-system` when the stack pack is installed)
 - API route → `api-patterns`
-- Auth / RLS → `nextjs-supabase-auth`
+- Auth / tenant isolation → the project's own skill (`nextjs-supabase-auth` on that stack)
 - Test → `testing-patterns`, `e2e-testing-patterns`
 
 **b) Execute the task** using the identified skill

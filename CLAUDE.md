@@ -7,7 +7,7 @@ maintain the framework; `claude-code/CLAUDE.md` = how to behave in a session.
 
 ## What this repo is
 
-OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **177 skills, 25 agents** (orchestrator + 24 specialists), **5 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
+OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **178 skills, 25 agents** (orchestrator + 24 specialists), **4 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
 
 **ADR-001 (docs/DECISIONS.md): never edit `~/.claude/` or `~/.gemini/config/plugins/osforge/` directly.** All changes happen here, get committed, then deployed via `./deploy.sh`.
 
@@ -41,7 +41,9 @@ python3 scripts/_generate_triggering_cases.py  # → scripts/skill-triggering-ca
 ./tests/test-scan-secrets.sh            # scan-secrets on both payload formats, temporary git repo (33)
 ./tests/test-context-usage.sh           # Context warning from real usage + tokens per session/project (27)
 ./tests/test-gateguard-sql.sh           # GateGuard destructive-SQL detector (23)
-./tests/test-installers.sh              # install-skill/install-mcp: the helpers that run on YOUR machine (22)
+./tests/test-gateguard-infra.sh         # GateGuard on Terraform, AWS, Serverless, Kubernetes, production scripts
+python3 scripts/check-stack-neutral.py  # the core names no stack as a default (ADR-020)
+./tests/test-installers.sh              # install-skill/install-mcp: the helpers that run on YOUR machine (25)
 ./tests/test-judge.sh                   # Isolated judge: argv/env/isolation/exit codes with a fake claude (81)
 ./tests/test-eval-cases.sh              # Eval cases v2: category, criticals, orphans fail --dry (42)
 ./tests/test-trigger-detect.sh          # Trigger eval counts the real skill (not just the clone) and runs outside the repo (3)
@@ -84,7 +86,7 @@ Deploy behavior worth knowing:
 ### Deployed content (the product)
 - `skills/` — One directory per skill, each with a `SKILL.md` (frontmatter: `name`, `description` with `Use when:` / `Keywords:` / `Do NOT use for:` triggers per `docs/SKILL-STANDARD.md`). Some skills have subdirectories with reference modules.
 - `agents/` — One `.md` per agent. Exception: `agents/orchestrator/` is a directory; the deploy copies its `AGENT.md` to `agents/orchestrator.md` and its support files (`triage-rules*.md`, `plan-templates/`, `delegation-brief.md`) to `~/.claude/orchestrator/` — the paths the `AGENT.md` tells the model to load.
-- `agy/` — what the Antigravity plugin has of its own: `plugin.json`, `hooks.json`, `mcp_config.json`, `rules/` (`AGENTS.md` always on, 5 rules by file glob) and the `osforge-manifest` skill. Everything else in the plugin (skills, `spec-*` commands as skills, agents, hooks) is **generated** from the shared sources by `scripts/build-agy-plugin.py`, which also enforces agy's size limits. Status of each piece: `docs/AGY.md`.
+- `agy/` — what the Antigravity plugin has of its own: `plugin.json`, `hooks.json`, `mcp_config.json`, `rules/` (`AGENTS.md` always on, 4 rules by file glob) and the `osforge-manifest` skill. Everything else in the plugin (skills, `spec-*` commands as skills, agents, hooks) is **generated** from the shared sources by `scripts/build-agy-plugin.py`, which also enforces agy's size limits. Status of each piece: `docs/AGY.md`.
 - `commands/` — `spec-*.md` slash commands. Unified spec system (ADR-003): commands are the execution interface; the `tlc-spec-driven` skill holds templates. Both operate on `.specs/` in target projects.
 - `hooks/` — 11 shell/Python hook scripts (`canvas-autostart`, `session-resume`, `session-save`, `observe-capture`, `protect-tests`, `scan-secrets`, `gateguard`, `route-guard`, `notify-done`, `canvas-feedback`, `context-threshold`) + `hooks/lib/` (shared: `project_id.py` resolves one project identity for every hook, `scrub.py` removes secrets from anything persisted or re-injected) + `agy-bridge.py`, which runs these same scripts under Antigravity. Two configs: `hooks-claude-code.json` (Claude Code → settings.json) and `agy/hooks.json` (Antigravity plugin). `hooks/validate.py` is a project template, not a hook, and is not deployed. Output contract: `docs/HOOKS.md`.
 - `claude-code/CLAUDE.md` and `claude-code/SKILLS.md` — deployed as `~/.claude/CLAUDE.md` and `~/.claude/SKILLS.md`. `SKILLS.md` has two halves: a hand-written **spine** (global rules + the always-active disciplines) and a generated **MANIFEST** between `<!-- MANIFEST:START/END -->` markers, holding one line per non-core skill. Edit the spine by hand; regenerate the manifest with `scripts/_generate_manifest.py`. A skill outside both the core allowlist and the manifest does not exist at runtime.

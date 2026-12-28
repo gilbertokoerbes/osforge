@@ -89,4 +89,4 @@ Derivation rules:
 - If large docs appear, use `doc-shard` to split them
 - Course correction can happen at any point — return to the Orchestrator
 - For projects with compliance (LGPD, TSE), include a compliance review as a sub-phase
-- For multi-tenant projects, include an RLS review as a sub-phase
+- For multi-tenant projects, include a tenant-isolation review as a sub-phase

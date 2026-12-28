@@ -43,6 +43,7 @@ jobs:
           python3 scripts/check-counts.py
           python3 scripts/check-unicode.py
           python3 scripts/check-portability.py
+          python3 scripts/check-stack-neutral.py
           python3 scripts/build-agy-plugin.py --check
       - name: Offline tests
         run: |
@@ -50,6 +51,7 @@ jobs:
           ./tests/test-assertions.sh
           ./tests/test-gateguard-grant.sh
           ./tests/test-gateguard-sql.sh
+          ./tests/test-gateguard-infra.sh
           ./tests/test-scan-secrets.sh
           ./tests/hooks/run-contracts.sh
           ./tests/test-agy-bridge.sh

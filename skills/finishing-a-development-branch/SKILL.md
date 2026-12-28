@@ -35,13 +35,13 @@ Before any action, verify:
 
 ```bash
 # Tests passing?
-bun test 2>&1 | tail -20
+<pm> test 2>&1 | tail -20
 
 # TypeScript clean?
-bun tsc --noEmit 2>&1
+tsc --noEmit 2>&1
 
 # Lint clean?
-bun lint 2>&1 | tail -10
+<pm> run lint 2>&1 | tail -10
 
 # No uncommitted files?
 git status --short

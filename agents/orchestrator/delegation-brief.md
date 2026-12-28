@@ -82,7 +82,7 @@ invalid data never reaches storage.
 - `tenantId` must come from the session, NEVER from the request body
 
 ## Done Criterion
-**Command:** `bun test app/api/products/route.test.ts`
+**Command:** `<pm> test app/api/products/route.test.ts`
 **Expected result:** all tests passing, 0 failures
 
 (If the test file does not exist, create it before implementing — TDD mandatory.)
@@ -109,5 +109,5 @@ Report:
 | `opus` / `fable` | High complexity: schema migrations with cross-tenant impact, distributed system design, concurrency, architectural decisions with non-obvious trade-offs |
 
 **Quick rule:** when a model's judgment error can cost hours of
-rollback (migrations, design of public API contracts, RLS changes),
+rollback (migrations, design of public API contracts, tenant-isolation changes),
 use opus/fable. For everything else, sonnet is enough.

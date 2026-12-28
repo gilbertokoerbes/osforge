@@ -1,6 +1,6 @@
 # 📚 Índice Completo de Agent Skills
 
-> **Total:** 177 skills indexadas de 1 repositórios
+> **Total:** 178 skills indexadas de 1 repositórios
 > **Pasta local:** `~/Development/osforge/sources/` (fontes) e `~/Development/osforge/skills/` (curadas)
 >
 > 💡 **Dica de busca:** Use `Ctrl+F` / `Cmd+F` para pesquisar por palavra-chave.
@@ -14,24 +14,24 @@
 
 | Categoria | Qtd | % |
 |-----------|-----|---|
-| 🔒 Security | 51 | 28.8% |
-| ⚛️ React / Frontend | 27 | 15.3% |
-| 🤖 AI / ML / Agents | 26 | 14.7% |
-| 🔄 Workflow / Process | 23 | 13.0% |
-| 🧪 Testing | 18 | 10.2% |
+| 🔒 Security | 51 | 28.7% |
+| ⚛️ React / Frontend | 27 | 15.2% |
+| 🤖 AI / ML / Agents | 26 | 14.6% |
+| 🔄 Workflow / Process | 23 | 12.9% |
+| 🧪 Testing | 18 | 10.1% |
 | 📝 Documentation / Writing | 10 | 5.6% |
-| 🏗️ Architecture | 7 | 4.0% |
+| 🏗️ Architecture | 7 | 3.9% |
+| 🗄️ Database / Backend | 6 | 3.4% |
 | ☁️ Infrastructure / DevOps | 5 | 2.8% |
-| 🗄️ Database / Backend | 5 | 2.8% |
 | 📱 Mobile | 3 | 1.7% |
 | 📦 General | 2 | 1.1% |
-| **TOTAL** | **177** | **100%** |
+| **TOTAL** | **178** | **100%** |
 
 ### Por Origem
 
 | Origem | Repo | Qtd |
 |--------|------|-----|
-| skills | — | 177 |
+| skills | — | 178 |
 
 ---
 
@@ -44,8 +44,8 @@
 - [🧪 Testing (18)](#)
 - [📝 Documentation / Writing (10)](#)
 - [🏗️ Architecture (7)](#)
+- [🗄️ Database / Backend (6)](#)
 - [☁️ Infrastructure / DevOps (5)](#)
-- [🗄️ Database / Backend (5)](#)
 - [📱 Mobile (3)](#)
 - [📦 General (2)](#)
 
@@ -118,7 +118,6 @@
 | **2d-games** | 📦 skills | 2D game principles: sprites, atlases, tilemaps, 2D physics, cameras, and genre patterns (platformer, top-down). Use when: I'm making a 2D platformer a… | `skills/game-development/2d-games/` |
 | **aesthetic-boost** | 📦 skills | Anti-AI-slop aesthetic boost. Invoke alongside any frontend skill to elevate visual quality. Activate when the user asks for "beautiful design", "stri… | `skills/aesthetic-boost/` |
 | **app-builder** | 📦 skills | Orchestrator for building full-stack applications from natural-language requests, with 13 scaffolding templates and agent coordination. Use when: crea… | `skills/app-builder/` |
-| **arch-builder** | 📦 skills | Facilitation of architectural decisions with ADRs. Stack-aware — respects project-context.md and optimizes for Next.js/Prisma/Supabase. Use with phras… | `skills/planning/arch-builder/` |
 | **autorefine-skill** | 📦 skills | Iterative autonomous refinement with autoresearch loop + meta-optimization + cross-domain transfer. Use when (e.g. 'improve my frontend skill'): user … | `skills/autorefine-skill/` |
 | **better-auth** | 📦 skills | Better Auth — framework-agnostic TypeScript auth (sessions, email/password, OAuth, plugins) in Next.js App Router. Use when: setting up Better Auth, s… | `skills/better-auth/` |
 | **design-md** | 📦 skills | PER-PROJECT brand identity contract in a DESIGN.md file — the 9-section document (Visual Theme, Color, Typography, Spacing, Layout, Components, Motion… | `skills/design-md/` |
@@ -138,6 +137,7 @@
 | **openui-genui-layout** | 📦 skills | UI planning and generation in Next.js. Use when: creating any page, screen, dashboard, form, table, layout component, route scaffold. Produces an Open… | `skills/openui-genui-layout/` |
 | **performance-profiling** | 📦 skills | Performance profiling principles: measure, analyze, and optimize using Core Web Vitals, Lighthouse, and profiling tools. Use when: slow page or poor L… | `skills/performance-profiling/` |
 | **react-performance** | 📦 skills | React and Next.js performance optimization rules from Vercel Engineering. Use when writing, reviewing, or refactoring React components, Next.js pages,… | `skills/react-performance/` |
+| **stack-nextjs-supabase** | 📦 skills | Conventions for projects on Next.js App Router with Prisma, Supabase, Bun, shadcn/ui and Vercel. Use in those projects when writing or reviewing Serve… | `skills/stack-nextjs-supabase/` |
 | **stitch-design-taste** | 📦 skills | Generates semantic DESIGN.md files for Google Stitch, encoding atmosphere, calibrated palette, typography, components, and anti-patterns in natural la… | `skills/stitch-design-taste/` |
 | **tailwind-patterns** | 📦 skills | Technical Tailwind CSS v4 patterns: CSS-first configuration with @theme, the Oxide engine, native container queries, design tokens as CSS variables, a… | `skills/tailwind-patterns/` |
 | **taste-design-dials** | 📦 skills | OSForge enhancement layer on top of the taste-skill with 3 adjustable dials (DESIGN_VARIANCE, MOTION_INTENSITY, VISUAL_DENSITY) plus Next.js App Route… | `skills/taste-design-dials/` |
@@ -262,6 +262,19 @@
 | **powershell-windows** | 📦 skills | Critical PowerShell patterns and pitfalls on Windows: operator syntax, null checks, JSON, paths, and error handling. Use when: a PowerShell script fai… | `skills/powershell-windows/` |
 | **system-diagrams** | 📦 skills | Verified technical diagrams (leading word: **receipt**) — architecture, workflow, sequence, data-flow, lifecycle — delivered as self-contained interac… | `skills/system-diagrams/` |
 
+## 🗄️ Database / Backend
+
+**6 skills**
+
+| Skill | Origem | Descrição | Path Local |
+|-------|--------|-----------|-----------|
+| **api-patterns** | 📦 skills | API design principles: style choice, response format, versioning, pagination, authentication, and rate limiting. Use when: choosing between REST, Grap… | `skills/api-patterns/` |
+| **arch-builder** | 📦 skills | Facilitation of architectural decisions with ADRs. Stack-aware — follows the project's rules, project-context.md and existing stack. Use with phrases … | `skills/planning/arch-builder/` |
+| **postgres-optimization** | 📦 skills | PostgreSQL and Supabase optimization best practices for queries, indexes, RLS policies, and connection management. Use when writing complex queries, c… | `skills/postgres-optimization/` |
+| **prisma-expert** | 📦 skills | Advanced Prisma ORM patterns. Use when: schema changes with >3 models, migration strategies, slow queries or N+1, many-to-many or polymorphic relation… | `skills/prisma-expert/` |
+| **python-patterns** | 📦 skills | Python development principles: framework selection, async vs sync, type hints, Pydantic, project structure, and background tasks. Use when: choosing b… | `skills/python-patterns/` |
+| **smart-hooks** | 📦 skills | Production-grade Python hooks for Claude Code quality gates, safety rails, and developer experience. TRIGGER when: setting up hooks for a project, con… | `skills/smart-hooks/` |
+
 ## ☁️ Infrastructure / DevOps
 
 **5 skills**
@@ -273,18 +286,6 @@
 | **claude-ci-actions** | 📦 skills | Automate PR review, issue triage, and CI/CD tasks with Claude Code GitHub Actions. Use when: setting up @claude in PRs/issues, configuring automated c… | `skills/claude-ci-actions/` |
 | **deployment-procedures** | 📦 skills | Safe production deployment workflows with backup, post-deploy verification, and rollback for Vercel, Railway, VPS+PM2, Docker, and Kubernetes. Use whe… | `skills/deployment-procedures/` |
 | **server-management** | 📦 skills | Server operations principles: process management (PM2, systemd, Docker), monitoring, logs, scaling, health checks, and troubleshooting. Use when: app … | `skills/server-management/` |
-
-## 🗄️ Database / Backend
-
-**5 skills**
-
-| Skill | Origem | Descrição | Path Local |
-|-------|--------|-----------|-----------|
-| **api-patterns** | 📦 skills | API design principles: style choice, response format, versioning, pagination, authentication, and rate limiting. Use when: choosing between REST, Grap… | `skills/api-patterns/` |
-| **postgres-optimization** | 📦 skills | PostgreSQL and Supabase optimization best practices for queries, indexes, RLS policies, and connection management. Use when writing complex queries, c… | `skills/postgres-optimization/` |
-| **prisma-expert** | 📦 skills | Advanced Prisma ORM patterns. Use when: schema changes with >3 models, migration strategies, slow queries or N+1, many-to-many or polymorphic relation… | `skills/prisma-expert/` |
-| **python-patterns** | 📦 skills | Python development principles: framework selection, async vs sync, type hints, Pydantic, project structure, and background tasks. Use when: choosing b… | `skills/python-patterns/` |
-| **smart-hooks** | 📦 skills | Production-grade Python hooks for Claude Code quality gates, safety rails, and developer experience. TRIGGER when: setting up hooks for a project, con… | `skills/smart-hooks/` |
 
 ## 📱 Mobile
 
@@ -497,6 +498,7 @@ Lista compacta para busca rápida com `Ctrl+F`:
 - `smart-hooks` — skills — `skills/smart-hooks/`
 - `smart-model-dispatch` — skills — `skills/smart-model-dispatch/`
 - `spec-builder` — skills — `skills/planning/spec-builder/`
+- `stack-nextjs-supabase` — skills — `skills/stack-nextjs-supabase/`
 - `stitch-design-export` — skills — `skills/stitch-design-export/`
 - `stitch-design-taste` — skills — `skills/stitch-design-taste/`
 - `story-executor` — skills — `skills/planning/story-executor/`
@@ -533,4 +535,4 @@ Lista compacta para busca rápida com `Ctrl+F`:
 
 ---
 
-*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 177 SKILL.md files.*
+*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 178 SKILL.md files.*

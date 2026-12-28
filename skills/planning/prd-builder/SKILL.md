@@ -50,7 +50,7 @@ Never generate an entire section without input from the user.
 
 #### C. Non-Functional Requirements
 - Performance (response times, throughput)
-- Security (auth, LGPD, RLS, rate limiting)
+- Security (auth, LGPD, tenant isolation, rate limiting)
 - Scalability (expected limits)
 - Accessibility, i18n if applicable
 

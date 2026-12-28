@@ -31,7 +31,7 @@
 **SOME of the criteria apply:**
 - Feature with defined but multi-file scope (4-10 files)
 - Needs new models or schema changes in Prisma
-- Impacts existing API routes or Server Actions
+- Impacts existing API entry points
 - Creates a new UI flow (but a known domain)
 - Integration with an already-configured service (e.g., Stripe already exists, add a new webhook)
 

@@ -18,6 +18,14 @@ For actionable work, start the reply with one line that states the routing decis
 If you name a skill there, read its `SKILL.md` before starting. If you will not load it, write
 `skill: none`. Nothing enforces this line in Antigravity, so keeping it honest is up to you.
 
+## Stack
+
+There is no default stack. Read it from the project: its rules, `project-context.md`, manifests,
+lockfile and infrastructure code. Use the package manager of the lockfile and never add a second one.
+Product names in agents and skills are examples unless the project uses them, and `<pm>` stands for
+its package manager. For a new project, ask. Agents and skills defined by the project win over the
+generic ones with the same role.
+
 ## Agents
 
 The plugin ships specialist agents (`planner`, `system-architect`, `backend-engineer`,
@@ -81,13 +89,16 @@ Security work: `security-auditor` agent, fix, audit again.
 - Fail secure: a missing secret must stop the program. No default values for secrets.
 - Check authentication and resource ownership at every entry point. Validate all external input.
 - Show generic errors to clients and keep details in server logs. Never log personal data.
-- Use parameterised queries. Tables with tenant data need row-level policies.
+- Use parameterised queries. Keep the project's tenant isolation model: shared tables need a tenant
+  filter and row-level policies, while a schema or database per tenant needs the connection chosen
+  from the verified identity.
 - Never put secrets in code, commits, prompts or client bundles.
 
 ## Safety hooks
 
 - A destructive command (recursive forced delete, forced push, hard reset, forced clean, SQL
-  `DROP`/`TRUNCATE`/`DELETE`) is denied the first time so that you state the facts: what it
+  `DROP`/`TRUNCATE`/`DELETE`, `terraform apply`/`destroy`, `aws … delete-*`, `serverless remove`,
+  production migration or deploy scripts) is denied the first time so that you state the facts: what it
   affects, how to roll back, and the user's instruction. Give them and run the **same** command
   again. Antigravity then asks the user to confirm it.
 - Do not reword, split or wrap a denied command to get past the hook. If the user does not

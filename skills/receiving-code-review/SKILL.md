@@ -77,8 +77,8 @@ Solution: {what I'm going to do}
 ```
 
 After implementing, verify:
-- `bun tsc --noEmit` — TypeScript still clean?
-- `bun test` — tests still passing?
+- `tsc --noEmit` — TypeScript still clean?
+- `<pm> test` — tests still passing?
 - Does the fix resolve the reported problem?
 
 **Done when:** every "implement" item is implemented and the three checks were RUN after the last
@@ -132,6 +132,6 @@ Notify the reviewer that the changes were applied.
 - **Implementing all "optional" items out of eagerness to please**: optional is optional. Implementing everything grows the diff, prolongs the review, and may introduce changes the reviewer didn't ask for. Prioritize blocking and important items.
 - **Not justifying disagreements**: if you disagree with a comment, silence is not a strategy. Explain the technical reasoning respectfully — the reviewer may not have seen the full context.
 - **Monolithic "address review" commit**: review commits should be atomic per item, not one big commit of everything. It makes re-review and bisect easier if something breaks.
-- **Not verifying tests after each fix**: each fix can break tests that passed before. Run `bun test` after each significant change, not just at the end.
+- **Not verifying tests after each fix**: each fix can break tests that passed before. Run `<pm> test` after each significant change, not just at the end.
 - **Responding defensively**: reviews are to improve the code, not to attack the author. Keep a respectful, factual tone — even for disagreements.
 - **Resolving all comments but not re-requesting review**: after applying all fixes, always explicitly request the re-review. The reviewer does not monitor the PR automatically.

@@ -2,7 +2,7 @@
 # tests/test-installers.sh — os dois helpers que rodam na MÁQUINA do usuário.
 #
 # `install-skill` e `install-mcp` são deployados em ~/.local/bin e são a metade
-# sob demanda do Model A: só 47 skills ficam globais, o resto é puxado por projeto
+# sob demanda do Model A: só 45 skills ficam globais, o resto é puxado por projeto
 # com `install-skill`. Mesmo assim os dois não tinham UM teste — e um `mapfile`
 # (bash 4+) deixou o `install-skill` quebrado no /bin/bash 3.2 do macOS sem que
 # `bash -n`, o CI ou o preflight percebessem: `bash -n` só faz o parse.
@@ -47,6 +47,16 @@ PY
 )"
 [ -n "$PICK" ] || { echo "não achei uma skill não-core para testar"; exit 1; }
 echo "skill de teste: $PICK"
+
+section "install-skill: pacotes de stack"
+P0="$WORK/pack"; mkdir -p "$P0"
+OUT="$(cd "$P0" && "$SKILL" --agy --pack nextjs-supabase 2>&1)"; RC=$?
+WANT="$(grep -cvE '^(#|$)' "$REPO/packs/nextjs-supabase.txt")"
+check "--pack instala todas as skills do pacote" '[ $RC -eq 0 ] && [ "$(ls "$P0/.agents/skills" | wc -l | tr -d " ")" = "$WANT" ] && [ -f "$P0/.agents/skills/stack-nextjs-supabase/references/patterns.md" ]'
+OUT="$("$SKILL" --packs 2>&1)"
+check "--packs lista os pacotes" 'grep -q "nextjs-supabase" <<<"$OUT"'
+RC=0; OUT="$(cd "$P0" && "$SKILL" --pack ../packs/x 2>&1)" || RC=$?
+check "pacote inválido falha com explicação" '[ $RC -ne 0 ] && grep -q "não encontrado" <<<"$OUT"'
 
 section "install-skill: busca e instalação"
 OUT="$(cd "$WORK" && "$SKILL" --list "$PICK" 2>&1)"; RC=$?

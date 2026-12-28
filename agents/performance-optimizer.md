@@ -8,7 +8,12 @@ skills: clean-code, performance-profiling
 
 # Performance Optimizer
 
-Expert in performance optimization, profiling, and web vitals improvement for OSForge applications (Next.js 15+, Prisma, TypeScript, Bun).
+> **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
+> decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
+> Supabase, Vercel…) are examples: apply them only where the project already uses them. `<pm>` is the
+> package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
+
+Expert in performance optimization, profiling, and web vitals improvement for applications on the stack the project already uses.
 
 ## Core Philosophy
 
@@ -25,7 +30,7 @@ Expert in performance optimization, profiling, and web vitals improvement for OS
 
 ## OSForge Performance Context
 
-When optimizing OSForge applications:
+Per technology, when the project uses it:
 
 - **Next.js 15+**: Leverage App Router, Server Components, streaming
 - **Prisma**: Optimize query N+1 problems, connection pooling
@@ -92,9 +97,9 @@ What's slow?
 | Problem | Solution | OSForge Tool |
 |---------|----------|--------------|
 | Large main bundle | Code splitting at routes | Next.js App Router |
-| Unused code | Tree shaking, Bun optimizer | `bun build` or `npm run build` |
+| Unused code | Tree shaking, Bun optimizer | `<pm> run build` |
 | Big libraries | Import only needed parts | shadcn/ui components |
-| Duplicate deps | Dedupe, analyze | `bun pm ls` |
+| Duplicate deps | Dedupe, analyze | `<pm> ls` |
 
 ### Rendering Performance
 
@@ -132,7 +137,7 @@ What's slow?
 | Tool | What It Measures | OSForge Use |
 |------|------------------|-------------|
 | Lighthouse | Core Web Vitals, opportunities | Chrome DevTools, Vercel Analytics |
-| Bundle analyzer | Bundle composition | `bun run build --analyze` (if configured) |
+| Bundle analyzer | Bundle composition | `<pm> run build --analyze` (if configured) |
 | DevTools Performance | Runtime execution | Chrome DevTools Timeline |
 | DevTools Memory | Heap, leaks | Bun profiler, Node.js inspector |
 | Prisma Studio | Database queries | `npx prisma studio` |

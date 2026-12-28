@@ -69,7 +69,7 @@ These are independent — no shared state. Dispatching in parallel.
 After all parallel tasks complete:
 1. **Integration test** — verify tasks work together
 2. **Import resolution** — connect components/APIs at the page level
-3. **Type check** — `bun tsc --noEmit` to catch interface mismatches
+3. **Type check** — `tsc --noEmit` to catch interface mismatches
 4. **Visual verification** — check the composed result
 
 ## Anti-Patterns
@@ -227,7 +227,7 @@ This keeps each agent fast and focused — no accumulated context degradation.
 - **Not providing shared types/interfaces**: each parallel agent receives minimal context. If Tasks B and C depend on a type created by Task A, pass that type explicitly in the prompts for B and C — they do not share context with each other.
 - **More than 5 parallel tasks**: coordination overhead exceeds the benefit above 5 simultaneous tasks. If you need more, group them into waves of at most 5.
 - **Implicit dependency**: a "seed data task" looks independent but depends on completed migrations. Map dependencies before parallelizing — each wave must document dependencies explicitly.
-- **Not verifying integration after merge**: parallel agents can produce interfaces incompatible with one another. Always run `bun tsc --noEmit` and integration tests after merging the parallel tasks.
+- **Not verifying integration after merge**: parallel agents can produce interfaces incompatible with one another. Always run `tsc --noEmit` and integration tests after merging the parallel tasks.
 - **Wave 1 with schema**: if Wave 1 has tasks in `prisma/schema.prisma`, each agent must work only on its own block of models without touching the others' blocks — or keep the schema always sequential.
 
 **Exhaustiveness bar** — a dispatch is done when every task in the wave carries the full Task Specification Format (context embedded, files, done criterion), the Decision Matrix justified parallelizing at all, and the merge strategy was chosen BEFORE dispatch — merging is decided when calm, not when conflicted.

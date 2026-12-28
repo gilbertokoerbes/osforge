@@ -41,9 +41,9 @@ An expanded mode inspired by generalized autoresearch: iterate over any file/set
 Examples:
 - **Code**: `npm test -- --coverage` → improve test coverage
 - **Performance**: `lighthouse --output=json` → improve Core Web Vitals
-- **Bundle**: `bun build && du -sh dist/` → reduce size
+- **Bundle**: `<pm> run build && du -sh dist/` → reduce size
 - **Prompt**: `python eval.py` → improve accuracy on a dataset
-- **Config**: `bun run bench` → improve throughput
+- **Config**: `<pm> run bench` → improve throughput
 
 ---
 
@@ -89,9 +89,9 @@ Examples of verify/guard pairs:
 | Domain | Verify | Guard |
 |---|---|---|
 | OSForge Skill | `python eval_skill.py --prompts=3` | `grep -c "allowed-tools" SKILL.md` (frontmatter intact) |
-| Test coverage | `bun test --coverage \| grep Stmts` | `bun tsc --noEmit` (types not broken) |
-| API performance | `bun run bench:api \| grep p95` | `bun test` (functionality intact) |
-| Bundle size | `bun build && du -sh dist/` | `bun test && bun tsc --noEmit` |
+| Test coverage | `<pm> test --coverage \| grep Stmts` | `tsc --noEmit` (types not broken) |
+| API performance | `<pm> run bench:api \| grep p95` | `<pm> test` (functionality intact) |
+| Bundle size | `<pm> run build && du -sh dist/` | `<pm> test && tsc --noEmit` |
 | Prompt engineering | `python eval.py --metric=accuracy` | `python eval.py --metric=safety` (safety ≥ baseline) |
 
 If the guard is not defined by the user, the default is: `exit 0` (no guard). But **always suggest** a relevant guard.
@@ -593,7 +593,7 @@ Wait for explicit approval before committing.
 The loop works with atomic hypotheses. Rewriting the entire artifact in a single iteration makes it impossible to know what caused improvement or regression.
 
 ### Verify without Guard
-Optimizing a metric without a guard is like driving without brakes — the metric improves but everything else breaks. Always define a guard, even a simple one (`bun test` or `tsc --noEmit`).
+Optimizing a metric without a guard is like driving without brakes — the metric improves but everything else breaks. Always define a guard, even a simple one (`<pm> test` or `tsc --noEmit`).
 
 ### Repeating failed hypotheses
 Without cross-session memory, the agent repeats the same hypotheses that already failed. Always query `osforge-db search "autorefine <artifact>"` before formulating hypotheses.
@@ -607,7 +607,7 @@ The snapshot is mandatory. Without it, there is no way to revert to the original
 The KEEP/DISCARD decision must use Sonnet. Haiku generates modifications; Sonnet judges results.
 
 ### Guard files in the modification scope
-Files used by the guard can NEVER be in the modification scope. If the guard is `bun test`, the test files are read-only.
+Files used by the guard can NEVER be in the modification scope. If the guard is `<pm> test`, the test files are read-only.
 
 ### (v3) Transferring hypotheses without checking the domain
 A `nextjs-frontend` hypothesis does not transfer to `database`. Always check domain compatibility before suggesting a transfer.

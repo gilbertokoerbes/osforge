@@ -60,52 +60,52 @@ Read before executing:
 
 ### Setup & Foundation
 - [ ] **T-01**: Create migration `[name]` for [table/field]
-  - File: `prisma/migrations/[timestamp]_[name]/migration.sql`
-  - Criterion: `bun prisma migrate dev` runs without error
+  - File: `[path the project's migration tool uses]`
+  - Criterion: `[project's local migration command]` runs without error
   - Estimate: 15min
   - wave: 1 · depends_on: [] · mode: AFK
 
-- [ ] **T-02**: Generate Prisma Client after migration
-  - Command: `bun prisma generate`
-  - Criterion: no type errors in `src/generated/prisma`
+- [ ] **T-02**: Regenerate generated code after the migration (if any)
+  - Command: `[project's generate command]`
+  - Criterion: type check passes
   - Estimate: 5min
 
 ### Business Logic (TDD — write tests first)
-- [ ] **T-03**: Write test for [Server Action]
-  - File: `src/actions/__tests__/[feature].actions.test.ts`
-  - Criterion: test fails (RED) — verify with `bun test`
+- [ ] **T-03**: Write test for [entry point]
+  - File: `[test path, following the project's layout]`
+  - Criterion: test fails (RED) — verify with `<pm> test`
   - Estimate: 20min
 
-- [ ] **T-04**: Implement [Server Action]
-  - File: `src/actions/[feature].actions.ts`
-  - Contract: see design.md section "Server Actions"
-  - Criterion: test T-03 passes (GREEN) — verify with `bun test`
+- [ ] **T-04**: Implement [entry point]
+  - File: `[source path]`
+  - Contract: see design.md section "Entry Points"
+  - Criterion: test T-03 passes (GREEN) — verify with `<pm> test`
   - Estimate: 30min
 
-- [ ] **T-05**: Refactor [Server Action] if needed
+- [ ] **T-05**: Refactor [entry point] if needed
   - Criterion: all tests pass + code follows the constitution standards
   - Estimate: 15min
 
 ### Interface (components)
-- [ ] **T-06**: Create component `[Name]` (Server Component)
-  - File: `src/components/[feature]/[Name].tsx`
-  - Props: see design.md section "React Components"
+- [ ] **T-06**: Create component `[Name]`
+  - File: `[component path]`
+  - Props: see design.md section "Components Involved"
   - Criterion: renders without errors in development
   - Estimate: 45min
 
 ### Integration
-- [ ] **T-07**: Connect component with Server Action
+- [ ] **T-07**: Connect the component to the entry point
   - Criterion: AC-01 of spec.md can be verified manually
   - Estimate: 20min
 
 ### Final Validation
 - [ ] **T-08**: Run the full test suite
-  - Command: `bun test`
+  - Command: `<pm> test`
   - Criterion: 0 failures, 0 skipped
   - Estimate: 5min
 
 - [ ] **T-09**: Production build
-  - Command: `bun run build`
+  - Command: `<pm> run build`
   - Criterion: exit 0, no TypeScript errors
   - Estimate: 5min
 
@@ -120,6 +120,7 @@ Read before executing:
 5. **Confirm**: Present the task list. For complex features, ask whether the user wants to break down any task further before starting.
 
 ## Rules
+- `<pm>` is the package manager of the project's lockfile. Replace every sample command with the project's real one
 - Every task must have an executable verification criterion (command + expected output)
 - Every task declares `wave`, `depends_on` and `mode: AFK|HITL` — the dispatcher consumes these
 - Slices are vertical (tracer bullets through all layers), never horizontal by layer

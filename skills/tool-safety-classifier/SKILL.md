@@ -109,7 +109,7 @@ The user defines 3 sections via `~/.osforge/safety-rules.yaml`:
 
 ```yaml
 allow:
-  - "Bash commands matching: bun (run|test|tsc) .*"
+  - "Bash commands matching: (npm|pnpm|yarn|bun) (test|run (test|lint|typecheck|build))( .*)?"
   - "Bash commands matching: git (status|diff|log|branch|switch) .*"
   - "Write to files in: src/**/*.ts when in feature branch"
   - "Edit files matching: *.test.ts (test files are safe to iterate)"
@@ -135,7 +135,7 @@ environment:
   - "OS: macOS 14, shell: zsh, default node via nvm"
   - "Production projects: synkra-prod, redcaveat-prod (extra cautious)"
   - "Dev projects: osforge, synkra-dev (write-friendly)"
-  - "User prefers Bun over npm, never uses yarn"
+  - "Project uses the package manager of its lockfile"
   - "Database access requires explicit human approval ALWAYS"
 ```
 

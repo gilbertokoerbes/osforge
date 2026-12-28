@@ -12,6 +12,8 @@
 #   install-skill.sh --target <dir> <nome>      # destino explícito
 #   install-skill.sh --global <nome>            # instala em ~/.claude/skills
 #   install-skill.sh --agy <nome>               # Antigravity: instala em .agents/skills
+#   install-skill.sh --pack <pacote>            # instala as skills de packs/<pacote>.txt
+#   install-skill.sh --packs                    # lista os pacotes
 #
 # Resolve o path via INDICE-SKILLS.json (match exato de name → depois substring).
 set -euo pipefail
@@ -41,8 +43,18 @@ while [ $# -gt 0 ]; do
     --global) TARGET="$HOME/.claude/skills"; shift ;;
     --agy)    TARGET="$PWD/.agents/skills"; shift ;;
     --target) TARGET="$2"; shift 2 ;;
+    --packs)
+      for p in "$REPO"/packs/*.txt; do echo "   $(basename "$p" .txt)  →  $(sed -n '1s/^# *//p' "$p")"; done; exit 0 ;;
+    --pack)
+      PACK="$REPO/packs/${2:-}.txt"
+      case "${2:-}" in ""|*/*) PACK="" ;; esac
+      [ -f "$PACK" ] || { echo "❌ pacote não encontrado: '${2:-}' (veja --packs)" >&2; exit 1; }
+      while IFS= read -r _line || [ -n "$_line" ]; do
+        case "$_line" in ""|\#*) ;; *) TERMS+=("$_line") ;; esac
+      done < "$PACK"
+      shift 2 ;;
     --help|-h)
-      sed -n '2,19p' "$0"; exit 0 ;;
+      sed -n '2,21p' "$0"; exit 0 ;;
     *) TERMS+=("$1"); shift ;;
   esac
 done

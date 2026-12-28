@@ -1241,8 +1241,8 @@
   },
   {
     "name": "arch-builder",
-    "description": "Facilitation of architectural decisions with ADRs. Stack-aware — respects project-context.md and optimizes for Next.js/Prisma/Supabase. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technica",
-    "category": "⚛️ React / Frontend",
+    "description": "Facilitation of architectural decisions with ADRs. Stack-aware — follows the project's rules, project-context.md and existing stack. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technical d",
+    "category": "🗄️ Database / Backend",
     "source": "skills",
     "source_emoji": "📦",
     "source_url": "",
@@ -1558,6 +1558,16 @@
     "source_url": "",
     "local_path": "skills/smart-model-dispatch",
     "skill_dir": "smart-model-dispatch"
+  },
+  {
+    "name": "stack-nextjs-supabase",
+    "description": "Conventions for projects on Next.js App Router with Prisma, Supabase, Bun, shadcn/ui and Vercel. Use in those projects when writing or reviewing Server Actions, Server Components, Prisma schemas, migrations or RLS policies. Not for other stacks (Vite, Express, Lambda, Aurora).",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/stack-nextjs-supabase",
+    "skill_dir": "stack-nextjs-supabase"
   },
   {
     "name": "stitch-design-export",

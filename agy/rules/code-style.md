@@ -33,12 +33,6 @@ Always use path aliases (`@/components/...`) instead of deep relative paths (`..
 - Place types next to the file that uses them (not in a separate types file)
 - Export only what's necessary (avoid `export *`)
 
-## Next.js 15+ Patterns
-- Use Server Components by default
-- Mark "use client" only when necessary (hooks, events, browser APIs)
-- Use Server Actions for mutations
-- Route Handlers only for webhooks and external APIs
-
 ## Observability
 - Structured logs: `{ action, tenantId, userId, duration, error }` — never loose strings
 - Never log PII (emails, tokens, passwords) — even in dev

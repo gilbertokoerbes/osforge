@@ -47,7 +47,7 @@ Read before executing:
 
 ## Non-Functional Requirements
 - **Performance:** [e.g., response time < 200ms for 95% of requests]
-- **Security:** [validations, required authentication, RLS]
+- **Security:** [validations, required authentication, tenant isolation]
 - **Accessibility:** [minimum WCAG level, keyboard behavior]
 - **Availability:** [expected uptime, acceptable degradation]
 

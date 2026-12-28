@@ -8,7 +8,7 @@
 > **ADR-001:** never edit `~/.claude/` directly. Edit `claude-code/CLAUDE.md` in the repo and run
 > `./deploy.sh`. Changing this file invalidates the prompt cache of every session — keep it stable.
 
-OSForge ships **177 skills**, **25 agents** (orchestrator + 24 specialists),
+OSForge ships **178 skills**, **25 agents** (orchestrator + 24 specialists),
 **9 `spec-*` commands**, hooks, and `osforge-db` (SQLite state + vector memory). Full rosters and
 operational reference live in the repo's `USAGE.md` — this file describes *how to orchestrate*, it doesn't catalog.
 
@@ -76,7 +76,7 @@ Complexity triage: **QUICK** (1–3 files, zero ambiguity) · **STANDARD** (mult
 ### 3. Skill triggers (two channels, one protocol)
 Skills reach you through two channels, and confusing them is how a capability goes missing:
 
-- **Native** — the 47 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
+- **Native** — the 45 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
   is already in context; they fire on their own triggers. Nothing to look up.
 - **On-demand** — every other skill lives only in the repo. It is invisible unless the
   **MANIFEST** in `@SKILLS.md` names it. The manifest is generated from frontmatter and gated at
@@ -113,6 +113,17 @@ authors typed JSON and delivers it through Archify (`~/.claude/skills/archify`, 
 SHA-256). Mermaid inline is fine for a ≤4-node sketch in a reply; anything that lands in `.specs/` gets a receipt.
 
 @SKILLS.md
+
+---
+
+## Stack — detect it, never assume it
+
+There is no default stack. Read it from the project: its rules, `project-context.md`, manifests, lockfile and
+infrastructure code. Use the package manager of the lockfile and never introduce a second one. Product names in
+agents and skills (Next.js, Prisma, Supabase, Vercel…) are examples unless the project uses them; `<pm>` stands for its
+package manager. For a new project, ask. Stack conventions live in packs, installed per project with
+`install-skill.sh --pack <name>` (`--packs` lists them). Agents and skills defined by the project win over the generic
+ones with the same role.
 
 ---
 

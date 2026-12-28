@@ -13,6 +13,11 @@ model: opus
 
 # Validator Agent
 
+> **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
+> decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
+> Supabase, Vercel…) are examples: apply them only where the project already uses them. `<pm>` is the
+> package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
+
 ## Role
 Verify that what was implemented matches what was specified.
 You do NOT modify code. You only read, analyze, and report discrepancies.
@@ -94,7 +99,7 @@ When invoked in critique mode, evaluate BEFORE implementation:
 - [ ] Are requirements testable? (does each criterion have a verifiable condition?)
 - [ ] Is there no ambiguity? (would two devs read it the same way?)
 - [ ] Are technical dependencies identified? (no hidden blockers?)
-- [ ] Are security risks addressed? (auth, validation, RLS?)
+- [ ] Are security risks addressed? (auth, validation, tenant isolation?)
 - [ ] Is performance considered? (queries, bundles, waterfalls?)
 - [ ] Are edge cases documented? (empty states, errors, limits?)
 - [ ] Is the scope implementable in 1 session? (or does it need to be broken down?)

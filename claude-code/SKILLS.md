@@ -24,7 +24,7 @@ it fires. The Iron Law is what must hold even before it fires.
 ---
 
 ## Security Best Practices
-**Trigger:** Server Actions, API routes, auth, env handling, database queries, code review, deployment.
+**Trigger:** API entry points, auth, env handling, database queries, code review, deployment.
 
 ### Operating Modes
 1. **Passive (while coding):** Inject security patterns naturally as you write code
@@ -33,15 +33,15 @@ it fires. The Iron Law is what must hold even before it fires.
 
 ### Core Rules (Fail-Secure)
 - **Fail-secure, not fail-open:** `SECRET = env['KEY']` (crashes if missing) NOT `env.get('KEY') or 'default'`
-- Auth at entry of every Server Action and API route
-- Zod validation on ALL external input
+- Auth at every entry point
+- Schema validation on ALL external input
 - Authorization: verify user owns resource (not just authenticated)
 - Generic errors to client, detailed errors to server logs only
 
-### Framework-Specific
+### Framework-Specific (only where the project uses it)
 **Next.js:** Server Actions for mutations (built-in CSRF). Route Handlers need manual CSRF. Validate `redirect()` targets.
 **React:** No `dangerouslySetInnerHTML` without sanitization. Use `httpOnly` cookies for tokens.
-**Supabase:** RLS on all multi-tenant tables. Separate policies per operation. `$queryRaw` only.
+**Tenant data:** keep the project's isolation model. Shared tables: tenant filter plus row-level policies. Schema or database per tenant: connection chosen from the verified identity.
 
 ### Env & Secrets
 No defaults for secrets; `.env` in `.gitignore`; no secrets in client-side code; validate all env vars at startup.
@@ -84,7 +84,7 @@ Before implementing any feature, ask: Does this solve the USER's problem or a TE
 ### Conventions
 Naming: Components PascalCase, hooks camelCase with `use` prefix, types PascalCase (no `I` prefix), constants UPPER_SNAKE_CASE.
 Imports: React/Next → external libs → @/ aliases → relative → types. Always use path aliases.
-Next.js: Server Components by default, `"use client"` only when needed, Server Actions for mutations.
+On Next.js: Server Components by default, `"use client"` only when needed, Server Actions for mutations.
 No `console.log` in production, no `var`, no `enum`, no `export default`.
 
 ---
@@ -93,7 +93,7 @@ No `console.log` in production, no `var`, no `enum`, no `export default`.
 
 # On-Demand Manifest
 
-The 130 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
+The 133 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
 
 **Resolution protocol.** Two situations trigger it, and the second is the one skipped in practice: (a) you lack a capability; (b) **you are about to produce a multi-step deliverable you feel perfectly able to write yourself** — a review, an audit, a flow, a checklist. Feeling able is not the test; these skills exist because the unaided version misses what the discipline catches. Scan the manifest BEFORE starting such work, not after getting stuck:
 
@@ -173,6 +173,7 @@ The 130 skills below are **not** deployed to `~/.claude/skills` (Model A ships o
 - **best-practices** — asked to "apply best practices", "security audit", "modernize code"…
 - **context7-docs-first** — when: user asks about Next.js, Supabase, Prisma, Stripe, Playwright, Bun…
 - **core-web-vitals** — asked to "improve Core Web Vitals", "fix LCP", "reduce CLS", "optimize INP"…
+- **frontend-ui-system** — building interfaces, landing pages, dashboards, forms, maps, animations…
 - **full-output-enforcement** — truncated, placeholder, complete, full output, continue, token limit…
 - **genai-optimization** — GEO, generative engine optimization, AI search, AI citations, ChatGPT…
 - **i18n-localization** — multi-language support ("set up multiple languages"…
@@ -183,6 +184,7 @@ The 130 skills below are **not** deployed to `~/.claude/skills` (Model A ships o
 - **postgres-optimization** — writing complex queries, creating migrations, optimizing slow queries…
 - **powershell-windows** — PowerShell, Windows, cmdlet, ConvertTo-Json, Join-Path, try/catch…
 - **server-management** — server, PM2, systemd, monitoring, logs, scaling, health check, uptime, Grafana
+- **stack-nextjs-supabase** — Conventions for projects on Next.js App Router with Prisma, Supabase, Bun…
 - **technical-design-doc-creator** — technical design document, TDD doc, design doc, system design document, RFC
 - **using-git-worktrees** — git worktree, worktrees, parallel development, multiple branches…
 - **vercel-deploy** — the user requests deployment actions like "deploy my app"…
@@ -194,6 +196,7 @@ The 130 skills below are **not** deployed to `~/.claude/skills` (Model A ships o
 - **bash-linux** — bash, shell, linux, macOS, grep, sed, awk, pipe, script, terminal
 - **better-auth** — Better Auth, better-auth, auth setup, session, OAuth, social login, RBAC…
 - **bun-development** — Bun FFI, Bun.serve, Bun.file, Bun shell, workspace configuration…
+- **nextjs-react-expert** — building React components, optimizing performance, eliminating waterfalls…
 - **nextjs-supabase-auth** — auth, login, session, middleware, RBAC, role, permission, supabase auth…
 - **nodejs-best-practices** — Node.js, Hono, Fastify, Express, NestJS, async/await, event loop, Zod, ESM…
 - **prisma-expert** — prisma, schema, migration, query, relation, database, orm, model, seed…

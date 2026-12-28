@@ -6,7 +6,7 @@ description: Phase 2 — Creates the technical design: architecture, data model,
 Read before executing:
 - `.specs/features/[feature]/spec.md` — requirements and acceptance criteria
 - `.specs/memory/constitution.md` — project architecture standards
-- `schema.prisma` (if it exists) — current data model
+- The data schema (`schema.prisma`, migrations, models) — current data model
 - `.specs/codebase/ARCHITECTURE.md` (if it exists) — current architecture
 
 ## Phase: Phase 2 — Design
@@ -18,7 +18,7 @@ Read before executing:
 
 1. **Load spec.md**: Read the functional requirements and acceptance criteria to guide the design decisions.
 
-2. **Analyze the current schema**: If `schema.prisma` exists, check the data model before proposing changes. Consult the Supabase MCP to verify the real state if available.
+2. **Analyze the current schema**: Read the project's schema or migrations before proposing changes. If a read-only database tool is available, verify the real state.
 
 3. **Create `design.md`**:
 
@@ -34,41 +34,32 @@ Read before executing:
 
 ### Components Involved
 - **[Component/module]**: [responsibility in this feature]
-- Server Actions: [which actions and in which file]
-- API Routes: [only if external integration — justify why it isn't a Server Action]
-- React Components: [Server vs Client — justify each Client Component]
+- Entry points: [routes, handlers or actions, in the style the project already uses, and in which file]
+- UI components: [if any — which ones and where state lives]
 
 ## Data Model
 
 ### Schema Changes
-```prisma
-// New tables or fields required
-model [Name] {
-  id        String   @id @default(cuid())
-  // ...
-}
+```
+[New tables or fields, in the project's schema language]
 ```
 
 ### Required Migrations
 - [Describe each migration in natural language]
 
-### RLS Policies (if Supabase)
-- [Table]: [SELECT/INSERT/UPDATE/DELETE] for [role] when [condition]
+### Tenant Isolation (if multi-tenant)
+- [How this data stays separate in the project's model: tenant filter and row-level policy, or schema/database per tenant]
 
 ## Contracts
 
-### Server Actions
-```typescript
-// src/actions/[feature].actions.ts
-export async function [actionName](input: [InputType]): Promise<[ReturnType]>
+### Entry Points
+```
+[Method and path, or function signature: input, output, error codes, who may call it]
 ```
 
-### TypeScript Types
-```typescript
-// src/types/[feature].types.ts
-type [Name] = {
-  // ...
-}
+### Types
+```
+[Shared types, in the project's language]
 ```
 
 ## Technical Decisions
@@ -99,7 +90,7 @@ type [Name] = {
 
 ## Rules
 - Every decision with non-trivial alternatives must be documented as an ADR (Architecture Decision Record)
-- Server Actions are the default; API Routes require explicit justification
-- RLS is mandatory for tables with multi-tenant data
+- Use the entry-point style, ORM and deploy tool the project already has; a new one is a decision that needs an ADR
+- Every design that touches tenant data states how isolation holds
 - Do not implement code in this phase — only contracts and types
 - A diagram without a `deliver` receipt is not a diagram (skill `system-diagrams`)

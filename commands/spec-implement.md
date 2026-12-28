@@ -37,7 +37,7 @@ Execute each task strictly in dependency order:
 1. Write the minimal code to pass the test
 2. Run: confirm GREEN — the test must pass
 3. Refactor if needed (REFACTOR) while keeping GREEN
-4. Mark `[x]` on the task with evidence: `(bun test — 0 failures)`
+4. Mark `[x]` on the task with evidence: `(<pm> test — 0 failures)`
 
 **For tasks with no associated test (setup, config, migration):**
 1. Execute the task
@@ -45,9 +45,9 @@ Execute each task strictly in dependency order:
 3. Mark `[x]` with evidence of the criterion met
 
 ### Upon completing all tasks
-1. Run the full suite: `bun test` → must have 0 failures
-2. Run build: `bun run build` → must have exit 0
-3. Run lint: `bun run lint` → must have 0 errors
+1. Run the full suite: `<pm> test` → must have 0 failures
+2. Run build: `<pm> run build` → must have exit 0
+3. Run lint: `<pm> run lint` → must have 0 errors
 4. Create `.specs/features/[feature]/validation.md`:
 
 ```markdown
@@ -55,9 +55,9 @@ Execute each task strictly in dependency order:
 **Date:** [YYYY-MM-DD] | **Status:** VALIDATED
 
 ## Verification Evidence
-- Tests: `bun test` — [N] passed, 0 failures, 0 skipped
-- Build: `bun run build` — exit 0
-- Lint: `bun run lint` — 0 errors
+- Tests: `<pm> test` — [N] passed, 0 failures, 0 skipped
+- Build: `<pm> run build` — exit 0
+- Lint: `<pm> run lint` — 0 errors
 
 ## Verified Acceptance Criteria
 | AC | Status | How verified |
@@ -76,6 +76,7 @@ Execute each task strictly in dependency order:
 5. Suggest `/spec-measure` to record post-deploy metrics.
 
 ## Rules
+- `<pm>` is the package manager of the project's lockfile. Replace every sample command with the project's real one
 - **NEVER declare completion without fresh verification evidence**
 - TDD is mandatory for all business logic — do not skip the RED-GREEN-REFACTOR cycle
 - If a test cannot be written for a piece of functionality, question whether the design is clear enough

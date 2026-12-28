@@ -4,7 +4,7 @@
 
 **An AI-powered development framework: skills, agents, rules, hooks, commands, and a full library of specialists — the single source of truth for your global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin) configuration.**
 
-25 specialized agents · 177 on-demand skills · 5 rules (Antigravity, by file glob) · 9 spec commands · zero-token Python hooks · local SQLite state with a cross-project task board · 121 business specialists · local generative UI. Tuned for **Next.js + TypeScript + Prisma + Supabase + Bun**, with coverage for mobile, game dev, Rust, Python, and more.
+25 specialized agents · 178 on-demand skills · 4 rules (Antigravity, by file glob) · 9 spec commands · zero-token Python hooks · local SQLite state with a cross-project task board · 121 business specialists · local generative UI. Tuned for **Next.js + TypeScript + Prisma + Supabase + Bun**, with coverage for mobile, game dev, Rust, Python, and more.
 
 > *"Forging the development environment for AI-powered teams."*
 
@@ -33,7 +33,7 @@
 
 AI coding agents are only as good as the context they receive. OSForge solves five problems:
 
-1. **Context efficiency** — 177 skills reachable from a fixed base (≈21k tokens by bytes/4 over the deployed files: `CLAUDE.md`, `SKILLS.md`, `CONTEXT.md`, core descriptions, agent descriptions — measured baseline in `scripts/measure-context.py`). Everything else loads on demand.
+1. **Context efficiency** — 178 skills reachable from a fixed base (≈21k tokens by bytes/4 over the deployed files: `CLAUDE.md`, `SKILLS.md`, `CONTEXT.md`, core descriptions, agent descriptions — measured baseline in `scripts/measure-context.py`). Everything else loads on demand.
 2. **Stack-specific patterns** — skills tuned for Next.js App Router + Prisma + Supabase + shadcn/ui, with broad coverage for mobile, game dev, Rust, Python, and cross-platform.
 3. **Built-in quality gates** — TDD enforcement, security auditing, red-team tactics, insecure-defaults detection, a Reality Check + Quality Control loop in every agent, and zero-token Python hooks.
 4. **Local SQLite state** — `osforge-db` persists project state, decisions, blockers, and a task board (waves, dependencies, priorities) with a cross-project view. Session resume in ~50 tokens.
@@ -55,7 +55,7 @@ The repo ships its own maps, produced by the `system-diagrams` skill through the
 
 > `architecture` · Archify v2.16.0 · signal-flow + trace · **9/9 checks · 0 errors · 0 warnings** · spec `43db…c746` · artifact `0b73…ed1e`
 
-**Agents & skills** — the four routing layers, the 24 specialists in four groups, the Model A distribution of the 177 skills; full rosters in the cards.
+**Agents & skills** — the four routing layers, the 24 specialists in four groups, the Model A distribution of the 178 skills; full rosters in the cards.
 
 ![OSForge v5.0 — agents & skills](docs/architecture/osforge-agents-skills.png)
 
@@ -77,9 +77,9 @@ The repo is authoritative. Nothing is edited in `~/.claude/` directly (ADR-001);
 flowchart LR
   subgraph REPO["OSForge repo — single source of truth"]
     direction TB
-    SK["177 skills"]
+    SK["178 skills"]
     AG["25 agents"]
-    RU["5 rules (agy)"]
+    RU["4 rules (agy)"]
     CM["9 spec commands"]
     HK["11 hooks"]
     MC["1 global MCP + per-project stacks"]
@@ -180,7 +180,7 @@ cd osforge
 
 **Next steps:**
 - **Usage and workflows** → [USAGE.md](USAGE.md)
-- **Skill index (177 skills + triggers)** → [claude-code/SKILLS.md](claude-code/SKILLS.md)
+- **Skill index (178 skills + triggers)** → [claude-code/SKILLS.md](claude-code/SKILLS.md)
 - **Session orchestration** → [claude-code/CLAUDE.md](claude-code/CLAUDE.md)
 - **Authoring a new skill** → [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md) + [docs/SKILL.template.md](docs/SKILL.template.md)
 
@@ -199,7 +199,7 @@ Every agent ships a Reality Check (anti-self-deception) and a Quality Control lo
 - **Investigation** — debugger, explorer-agent, code-archaeologist.
 - **Docs & SEO** — documentation-writer, seo-specialist, git-commit-helper.
 
-### 177 on-demand skills
+### 178 on-demand skills
 
 Full index with triggers in [claude-code/SKILLS.md](claude-code/SKILLS.md). Main categories:
 
@@ -211,7 +211,7 @@ Full index with triggers in [claude-code/SKILLS.md](claude-code/SKILLS.md). Main
 - **Meta & Context** — Systematic Debugging, Performance Profiling, Smart Model Dispatch, llmfit Advisor, Context Distillator, osforge-db, OSForge Canvas, System Diagrams (Archify), Stuck Recovery, Config Critique, Context Compact, Tool Safety Classifier, Evolve/Instinct.
 - **The Agency** — 121 AI specialists across 10 divisions + 32 marketing execution workflows.
 
-### 5 rules (Antigravity, by file glob)
+### 4 rules (Antigravity, by file glob)
 
 TypeScript Strict, Code Style, Next.js Patterns, Security Mindset, Anti-AI-Slop: loaded only when a matching file is in context. General behaviour lives in `claude-code/CLAUDE.md` for Claude Code and in `agy/rules/AGENTS.md` for Antigravity. What the Antigravity plugin covers: [docs/AGY.md](docs/AGY.md).
 
@@ -223,7 +223,7 @@ TypeScript Strict, Code Style, Next.js Patterns, Security Mindset, Anti-AI-Slop:
 
 Run by the runtime — they consume no context tokens:
 
-- **GateGuard** (`gateguard.py`, PreToolUse Bash + UserPromptSubmit) — blocks only the irreversible/shared (`rm -rf`, `git push --force`, `reset --hard`, `clean -f`, SQL `DROP/TRUNCATE/DELETE`). An explicit confirmation from the user ("tem permissão", "pode executar", "go ahead", or a bare "sim"/"yes") opens the gate until the user's next message (15 min cap, `OSFORGE_GATEGUARD_GRANT_TTL`); `gateguard: sessão liberada` opens it for the whole session; negations never count. Kill-switch `OSFORGE_GATEGUARD=off`. A turn grant is only accepted as an answer to a denial in the last 10 min; a bare "ok" with nothing denied does not open the gate.
+- **GateGuard** (`gateguard.py`, PreToolUse Bash + UserPromptSubmit) — blocks only the irreversible/shared (`rm -rf`, `git push --force`, `reset --hard`, `clean -f`, SQL `DROP/TRUNCATE/DELETE`, `terraform apply/destroy`, `aws … delete-*`, `serverless remove`, production migration scripts). An explicit confirmation from the user ("tem permissão", "pode executar", "go ahead", or a bare "sim"/"yes") opens the gate until the user's next message (15 min cap, `OSFORGE_GATEGUARD_GRANT_TTL`); `gateguard: sessão liberada` opens it for the whole session; negations never count. Kill-switch `OSFORGE_GATEGUARD=off`. A turn grant is only accepted as an answer to a denial in the last 10 min; a bare "ok" with nothing denied does not open the gate.
 - **scan-secrets** (`scan-secrets.sh` → `scan-secrets.py`) — blocks a commit/push whose staged diff adds a credential-looking line, and `rm -rf` aimed at `/`, `~` or a parent directory.
 - **protect-tests** (`protect-tests.sh`) — warns when a test file is altered.
 - **observe → evolve** (`observe-capture.py`) — records session observations for `osforge-db evolve`.

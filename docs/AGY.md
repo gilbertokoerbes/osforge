@@ -22,11 +22,11 @@ Outside a clean `main` at a release tag, add `--force-branch`. The deploy never 
 
 | Piece | Status | Notes |
 |---|---|---|
-| Core skills | Ported (46 of 47) | Paths rewritten; frontmatter reduced to `name` + `description`. A body above 24,000 bytes, which agy would cut, continues in `references/continued.md`. `smart-model-dispatch` is left out: it is about Claude models |
+| Core skills | Ported (44 of 45) | Paths rewritten; frontmatter reduced to `name` + `description`. A body above 24,000 bytes, which agy would cut, continues in `references/continued.md`. `smart-model-dispatch` is left out: it is about Claude models |
 | `spec-*` commands | Ported as skills | agy deprecated plugin workflows; `/spec-design` still works as a skill |
 | Agents (25) | Ported | Native `agents/*.md`, `tools` in agy names. `model` is dropped, so a subagent uses the model agy chooses |
 | On-demand manifest | Ported | Skill `osforge-manifest`, split in parts so that no entry is cut |
-| Global instructions | Ported | `agy/rules/AGENTS.md` plus the glossary, about 4,000 tokens always on; 5 rules by file glob |
+| Global instructions | Ported | `agy/rules/AGENTS.md` plus the glossary, about 4,000 tokens always on; 4 rules by file glob |
 | Context7 | Ported | `osforge-context7` |
 | `scan-secrets` | Ported | Same script |
 | `gateguard` | Ported, confirmation differs | See below |
@@ -41,7 +41,7 @@ Outside a clean `main` at a release tag, add `--force-branch`. The deploy never 
 
 Non-core skills are read from the repository as they are. They still use Claude Code tool names;
 `AGENTS.md` and the manifest give the mapping. For a project, `install-skill --agy <name>` copies one
-to `.agents/skills/`.
+to `.agents/skills/`, and `install-skill --agy --pack <name>` copies a stack pack (ADR-020).
 
 ## How destructive commands are confirmed
 
