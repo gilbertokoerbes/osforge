@@ -7,7 +7,7 @@ maintain the framework; `claude-code/CLAUDE.md` = how to behave in a session.
 
 ## What this repo is
 
-OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **179 skills, 25 agents** (orchestrator + 24 specialists), **4 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
+OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **180 skills, 25 agents** (orchestrator + 24 specialists), **4 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
 
 **ADR-001 (docs/DECISIONS.md): never edit `~/.claude/` or `~/.gemini/config/plugins/osforge/` directly.** All changes happen here, get committed, then deployed via `./deploy.sh`.
 
@@ -41,6 +41,7 @@ python3 scripts/_generate_triggering_cases.py  # → scripts/skill-triggering-ca
 ./tests/test-scan-secrets.sh            # scan-secrets on both payload formats, temporary git repo (33)
 ./tests/test-context-usage.sh           # Context warning from real usage + tokens per session/project (27)
 ./tests/test-gateguard-sql.sh           # GateGuard destructive-SQL detector (23)
+./tests/test-cross-review.sh           # cross-review with fake CLIs: what is sent, blocked, reported
 ./tests/test-memory-scope.sh           # which project remember/recall touch (ADR-021)
 ./tests/test-gateguard-infra.sh         # GateGuard on Terraform, AWS, Serverless, Kubernetes, production scripts
 python3 scripts/check-stack-neutral.py  # the core names no stack as a default (ADR-020)

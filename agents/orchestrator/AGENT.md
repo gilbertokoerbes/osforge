@@ -439,6 +439,7 @@ difficulty encountered while using the software:
 | Spec | `skills/planning/spec-builder` |
 | Implement | Domain execution skills (see table below) |
 | Review | `skills/quality/code-review` or `skills/code-review-checklist` |
+| Review by another model (claude ↔ agy) | `skills/cross-review` |
 
 ### Triage STANDARD
 | Phase | Skill |

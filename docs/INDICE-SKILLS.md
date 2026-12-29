@@ -1,6 +1,6 @@
 # 📚 Índice Completo de Agent Skills
 
-> **Total:** 179 skills indexadas de 1 repositórios
+> **Total:** 180 skills indexadas de 1 repositórios
 > **Pasta local:** `~/Development/osforge/sources/` (fontes) e `~/Development/osforge/skills/` (curadas)
 >
 > 💡 **Dica de busca:** Use `Ctrl+F` / `Cmd+F` para pesquisar por palavra-chave.
@@ -14,24 +14,24 @@
 
 | Categoria | Qtd | % |
 |-----------|-----|---|
-| 🔒 Security | 51 | 28.5% |
+| 🔒 Security | 51 | 28.3% |
 | ⚛️ React / Frontend | 28 | 15.6% |
-| 🤖 AI / ML / Agents | 26 | 14.5% |
+| 🤖 AI / ML / Agents | 27 | 15.0% |
 | 🔄 Workflow / Process | 23 | 12.8% |
-| 🧪 Testing | 18 | 10.1% |
+| 🧪 Testing | 18 | 10.0% |
 | 📝 Documentation / Writing | 10 | 5.6% |
 | 🏗️ Architecture | 7 | 3.9% |
-| 🗄️ Database / Backend | 6 | 3.4% |
+| 🗄️ Database / Backend | 6 | 3.3% |
 | ☁️ Infrastructure / DevOps | 5 | 2.8% |
 | 📱 Mobile | 3 | 1.7% |
 | 📦 General | 2 | 1.1% |
-| **TOTAL** | **179** | **100%** |
+| **TOTAL** | **180** | **100%** |
 
 ### Por Origem
 
 | Origem | Repo | Qtd |
 |--------|------|-----|
-| skills | — | 179 |
+| skills | — | 180 |
 
 ---
 
@@ -39,7 +39,7 @@
 
 - [🔒 Security (51)](#)
 - [⚛️ React / Frontend (28)](#)
-- [🤖 AI / ML / Agents (26)](#)
+- [🤖 AI / ML / Agents (27)](#)
 - [🔄 Workflow / Process (23)](#)
 - [🧪 Testing (18)](#)
 - [📝 Documentation / Writing (10)](#)
@@ -146,7 +146,7 @@
 
 ## 🤖 AI / ML / Agents
 
-**26 skills**
+**27 skills**
 
 | Skill | Origem | Descrição | Path Local |
 |-------|--------|-----------|-----------|
@@ -162,6 +162,7 @@
 | **config-critique** | 📦 skills | LLM-powered lint of user customizations in OSForge — validates new SKILL.md, rules, custom hooks, additional agents, and CLAUDE.md overrides across 4 … | `skills/config-critique/` |
 | **context-compact** | 📦 skills | Structured compaction before the session leaves the smart zone. Use when: user says "compress context", "compact", "summary", "near the limit", "conte… | `skills/context-compact/` |
 | **context-distillator** | 📦 skills | Lossless compression of long documents for optimized LLM consumption, preserving 100% of the factual information and eliminating textual overhead. Use… | `skills/context/context-distillator/` |
+| **cross-review** | 📦 skills | Independent, read-only review of the current changes by the other agent CLI: claude reviews agy's work, or agy reviews claude's. Use when: the user as… | `skills/cross-review/` |
 | **doc-shard** | 📦 skills | Split large markdown documents into smaller organized files with an index. Use when a document exceeds the context window or to organize extensive doc… | `skills/context/doc-shard/` |
 | **documentation-templates** | 📦 skills | Ready-made templates and structure guides for documentation: README, API docs, code comments, and AI-friendly docs. Use when: creating a README from s… | `skills/documentation-templates/` |
 | **editorial-review** | 📦 skills | Editorial review of technical documents in 2 modes: prose (clinical copy-editing) and structure (reorganization and simplification). Use with "editori… | `skills/context/editorial-review/` |
@@ -366,6 +367,7 @@ Lista compacta para busca rápida com `Ctrl+F`:
 - `context-distillator` — skills — `skills/context/context-distillator/`
 - `context7-docs-first` — skills — `skills/context7-docs-first/`
 - `core-web-vitals` — skills — `skills/core-web-vitals/`
+- `cross-review` — skills — `skills/cross-review/`
 
 **D**
 - `database-design` — skills — `skills/database-design/`
@@ -537,4 +539,4 @@ Lista compacta para busca rápida com `Ctrl+F`:
 
 ---
 
-*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 179 SKILL.md files.*
+*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 180 SKILL.md files.*

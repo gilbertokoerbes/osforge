@@ -440,6 +440,16 @@
     "skill_dir": "core-web-vitals"
   },
   {
+    "name": "cross-review",
+    "description": "Independent, read-only review of the current changes by the other agent CLI: claude reviews agy's work, or agy reviews claude's. Use when: the user asks for a cross review or a second opinion from another model, or wants another model to check a branch before a PR. Keywords: ask agy/gemini/claude to",
+    "category": "🤖 AI / ML / Agents",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/cross-review",
+    "skill_dir": "cross-review"
+  },
+  {
     "name": "database-design",
     "description": "Database design principles: database and ORM choice, schema, indexes, optimization, and migrations. Use when: a slow query or N+1 in production, choosing between PostgreSQL, Neon, Turso, and SQLite, choosing between Drizzle, Prisma, and Kysely, modeling the schema and relationships of a new feature,",
     "category": "🔒 Security",

@@ -55,6 +55,12 @@ failure scenario, and why existing guards do not catch it. A clean diff gets a c
 zero findings and an APPROVE verdict is a valid, expected output; do not manufacture findings to
 justify the invocation.
 
+## Second Opinion
+
+When the user asks for another model's view, use the `cross-review` skill (through the on-demand manifest when it is
+not installed). Never start the other CLI by hand. As a subagent you cannot ask the user: return the preview to your
+caller, and do not use `--send` unless the task says the user approved it.
+
 ## Refactoring Guidance
 
 When code review reveals structural issues, prioritize by:
