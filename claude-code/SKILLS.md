@@ -93,7 +93,7 @@ No `console.log` in production, no `var`, no `enum`, no `export default`.
 
 # On-Demand Manifest
 
-The 133 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
+The 134 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
 
 **Resolution protocol.** Two situations trigger it, and the second is the one skipped in practice: (a) you lack a capability; (b) **you are about to produce a multi-step deliverable you feel perfectly able to write yourself** — a review, an audit, a flow, a checklist. Feeling able is not the test; these skills exist because the unaided version misses what the discipline catches. Scan the manifest BEFORE starting such work, not after getting stuck:
 
@@ -145,6 +145,7 @@ The 133 skills below are **not** deployed to `~/.claude/skills` (Model A ships o
 
 - **aesthetic-boost** — Anti-AI-slop aesthetic boost. Invoke alongside any frontend skill to elevate…
 - **aesthetic-modes** — the user asks for "editorial minimalist style", "brutalist", "industrial"…
+- **apple-design** — building or reviewing gesture-driven UI, spring animations…
 - **brandkit** — brand kit, visual identity, logo, branding, guidelines, identity deck, brand…
 - **codebase-design** — deep module, seam, interface, depth, adapter, testability, coupling…
 - **database-design** — database, schema, index, ORM, Prisma, Drizzle, migration, N+1, PostgreSQL

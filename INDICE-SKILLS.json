@@ -170,6 +170,16 @@
     "skill_dir": "app-builder"
   },
   {
+    "name": "apple-design",
+    "description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, ",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/apple-design",
+    "skill_dir": "apple-design"
+  },
+  {
     "name": "architecture",
     "description": "Architectural decision framework with requirements analysis, trade-off evaluation, and documentation in ADRs. Use when: deciding between X and Y (monolith vs microservices, REST vs events), writing or reviewing an ADR, choosing architecture patterns for a new system, evaluating whether the proposed ",
     "category": "🤖 AI / ML / Agents",

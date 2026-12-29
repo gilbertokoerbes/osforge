@@ -1,6 +1,6 @@
 # 📚 Índice Completo de Agent Skills
 
-> **Total:** 178 skills indexadas de 1 repositórios
+> **Total:** 179 skills indexadas de 1 repositórios
 > **Pasta local:** `~/Development/osforge/sources/` (fontes) e `~/Development/osforge/skills/` (curadas)
 >
 > 💡 **Dica de busca:** Use `Ctrl+F` / `Cmd+F` para pesquisar por palavra-chave.
@@ -14,10 +14,10 @@
 
 | Categoria | Qtd | % |
 |-----------|-----|---|
-| 🔒 Security | 51 | 28.7% |
-| ⚛️ React / Frontend | 27 | 15.2% |
-| 🤖 AI / ML / Agents | 26 | 14.6% |
-| 🔄 Workflow / Process | 23 | 12.9% |
+| 🔒 Security | 51 | 28.5% |
+| ⚛️ React / Frontend | 28 | 15.6% |
+| 🤖 AI / ML / Agents | 26 | 14.5% |
+| 🔄 Workflow / Process | 23 | 12.8% |
 | 🧪 Testing | 18 | 10.1% |
 | 📝 Documentation / Writing | 10 | 5.6% |
 | 🏗️ Architecture | 7 | 3.9% |
@@ -25,20 +25,20 @@
 | ☁️ Infrastructure / DevOps | 5 | 2.8% |
 | 📱 Mobile | 3 | 1.7% |
 | 📦 General | 2 | 1.1% |
-| **TOTAL** | **178** | **100%** |
+| **TOTAL** | **179** | **100%** |
 
 ### Por Origem
 
 | Origem | Repo | Qtd |
 |--------|------|-----|
-| skills | — | 178 |
+| skills | — | 179 |
 
 ---
 
 ## 🗂️ Sumário por Categoria
 
 - [🔒 Security (51)](#)
-- [⚛️ React / Frontend (27)](#)
+- [⚛️ React / Frontend (28)](#)
 - [🤖 AI / ML / Agents (26)](#)
 - [🔄 Workflow / Process (23)](#)
 - [🧪 Testing (18)](#)
@@ -111,13 +111,14 @@
 
 ## ⚛️ React / Frontend
 
-**27 skills**
+**28 skills**
 
 | Skill | Origem | Descrição | Path Local |
 |-------|--------|-----------|-----------|
 | **2d-games** | 📦 skills | 2D game principles: sprites, atlases, tilemaps, 2D physics, cameras, and genre patterns (platformer, top-down). Use when: I'm making a 2D platformer a… | `skills/game-development/2d-games/` |
 | **aesthetic-boost** | 📦 skills | Anti-AI-slop aesthetic boost. Invoke alongside any frontend skill to elevate visual quality. Activate when the user asks for "beautiful design", "stri… | `skills/aesthetic-boost/` |
 | **app-builder** | 📦 skills | Orchestrator for building full-stack applications from natural-language requests, with 13 scaffolding templates and agent coordination. Use when: crea… | `skills/app-builder/` |
+| **apple-design** | 📦 skills | Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring anim… | `skills/apple-design/` |
 | **autorefine-skill** | 📦 skills | Iterative autonomous refinement with autoresearch loop + meta-optimization + cross-domain transfer. Use when (e.g. 'improve my frontend skill'): user … | `skills/autorefine-skill/` |
 | **better-auth** | 📦 skills | Better Auth — framework-agnostic TypeScript auth (sessions, email/password, OAuth, plugins) in Next.js App Router. Use when: setting up Better Auth, s… | `skills/better-auth/` |
 | **design-md** | 📦 skills | PER-PROJECT brand identity contract in a DESIGN.md file — the 9-section document (Visual Theme, Color, Typography, Spacing, Layout, Components, Motion… | `skills/design-md/` |
@@ -336,6 +337,7 @@ Lista compacta para busca rápida com `Ctrl+F`:
 - `agent-skills-search` — skills — `skills/agent-skills-search/`
 - `api-patterns` — skills — `skills/api-patterns/`
 - `app-builder` — skills — `skills/app-builder/`
+- `apple-design` — skills — `skills/apple-design/`
 - `arch-builder` — skills — `skills/planning/arch-builder/`
 - `architecture` — skills — `skills/architecture/`
 - `asaas-integration` — skills — `skills/asaas-integration/`
@@ -535,4 +537,4 @@ Lista compacta para busca rápida com `Ctrl+F`:
 
 ---
 
-*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 178 SKILL.md files.*
+*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 179 SKILL.md files.*

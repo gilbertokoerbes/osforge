@@ -23,6 +23,8 @@ All notable changes to OSForge are recorded here. The format follows
   AWS, gcloud and Azure calls, Serverless, CDK, SAM, Pulumi, kubectl, Helm, Docker volumes and npm
   scripts that migrate or deploy production. It now also sees `rm` and `git` behind a newline, a
   wrapper (`env`, `timeout`) or `bash -c`.
+- On-demand skill `apple-design` (emilkowalski/skills, MIT): fluid motion and gestures. The
+  `frontend-engineer` and `mobile-developer` agents point to it.
 - `scripts/check-stack-neutral.py` keeps stack defaults out of the core.
 
 ### Changed

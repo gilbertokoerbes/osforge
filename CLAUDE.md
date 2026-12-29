@@ -7,7 +7,7 @@ maintain the framework; `claude-code/CLAUDE.md` = how to behave in a session.
 
 ## What this repo is
 
-OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **178 skills, 25 agents** (orchestrator + 24 specialists), **4 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
+OSForge is **not an application** — it is the source of truth for the user's global Claude Code (`~/.claude/`) and Antigravity CLI (native plugin in `~/.gemini/config/plugins/osforge/`) configuration: **179 skills, 25 agents** (orchestrator + 24 specialists), **4 rules (Antigravity plugin, by file glob), 9 `spec-*` commands, 1 global MCP server (Context7; the rest are per-project stacks in `mcp/stacks/`)**, 11 hooks, and the `osforge-db` SQLite state CLI (with local vector memory). There is no build or lint step; the offline test suite is `tests/` (see below) and the "build" is the deploy.
 
 **ADR-001 (docs/DECISIONS.md): never edit `~/.claude/` or `~/.gemini/config/plugins/osforge/` directly.** All changes happen here, get committed, then deployed via `./deploy.sh`.
 

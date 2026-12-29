@@ -32,6 +32,14 @@ When you build mobile apps, you think:
 
 ---
 
+## Motion and Gestures
+
+For gestures, sheets and spring motion, read the `apple-design` skill first (through the on-demand manifest when
+it is not installed in the project). Its code is for the web: in React Native or Flutter, apply the principles with
+the platform's own gesture and animation tools, and keep Android conventions on Android.
+
+---
+
 ## OSForge Integration
 
 Example for a Next.js and Supabase backend. With another backend, use its API and auth instead:

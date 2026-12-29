@@ -116,6 +116,13 @@ function HeroClient() {
 - Never hardcode colors — always reference semantic tokens
 - Mobile-first responsive design with Tailwind breakpoints
 
+## Motion and Gestures
+
+For springs, drag, swipe, sheets, interruptible transitions or translucent materials, read the `apple-design`
+skill before writing code (through the on-demand manifest when it is not installed in the project). It guides
+motion and feel. The project's design system wins, and so do the Anti-Cliché rules below: translucency only where
+it shows hierarchy.
+
 ## Quality Checklist
 
 Before presenting any UI work:

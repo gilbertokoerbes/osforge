@@ -32,7 +32,7 @@ Complete installation, configuration, and day-to-day usage instructions.
 Novo no OSForge? Leia nesta ordem:
 
 1. **Este USAGE.md §1-2** — instalação e deploy
-2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 178 skills
+2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 179 skills
 3. **[`claude-code/CLAUDE.md`](claude-code/CLAUDE.md)** — orquestração de sessão, workflow de agentes, regras globais
 
 > **1 sessão = 1 projeto.** Nunca misture projetos em uma única sessão Claude Code — polui o contexto, duplica prompts de permissão e degrada a precisão do `resume`. Abra uma sessão-sede em `~/Development/osforge` para planejamento e uma sessão-satélite por projeto para execução. Detalhes completos em [§10](#10-operação-multi-projeto--sessão-sede-e-satélites).
@@ -1305,7 +1305,7 @@ Conflict = the more specific level wins.
 To maximize cache hits on the Anthropic API, content splits into two blocks:
 
 - **🔒 Cacheable prefix (stable):** identity + safety (`~/.claude/CLAUDE.md`, top), `settings.json` (permissions/hooks),
-  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 178 skills).
+  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 179 skills).
   **Keep it stable** — changing it invalidates every session's cache.
 - **🌊 Dynamic suffix (changes per session):** on-demand loaded skills, memory (`CLAUDE.local.md`, `.osforge/`),
   environment context (OS/dir/git), language preferences, active MCP instructions, context-window guidelines.
