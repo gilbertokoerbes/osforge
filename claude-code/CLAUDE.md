@@ -131,7 +131,8 @@ ones with the same role.
 
 **Feature (STANDARD/COMPLEX):** brainstorming → requirements-clarify → phase-discussion → spec-builder
 (CHECKPOINT [A]pprove/[E]dit/[R]efine) → arch-builder (if schema/API) → epic-decomposer → story-executor
-(two-stage review per task) → code-review (+ adversarial-review, edge-case-hunter) → ui-audit (if UI) → finishing-a-branch.
+(two-stage review per task) → code-review (+ adversarial-review, edge-case-hunter) → ui-audit (if UI)
+→ cross-review (the other agent CLI; named in the plan, outcome or reason for skipping always reported) → finishing-a-branch.
 
 **Bug fix:** systematic-debugging (reproduce → isolate → understand → fix) → story-executor → code-review.
 

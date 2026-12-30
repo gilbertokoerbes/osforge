@@ -83,5 +83,9 @@ OUT="$(CR --with agy --base main 2>&1)"
 check "--base main ignores what main gained since the branch" 'grep -q "src/a.ts" <<<"$OUT" && ! grep -q only-main <<<"$OUT"'
 g add -A -f; g commit -qm three; OUT="$(CR --with agy --base HEAD 2>&1)"; RC=$?
 check "nothing to review → exit 2" '[ $RC -eq 2 ] && grep -q "nothing to review" <<<"$OUT"'
+for f in agents/orchestrator/AGENT.md agents/orchestrator/plan-templates/standard.md agents/orchestrator/plan-templates/complex.md \
+  agy/rules/AGENTS.md claude-code/CLAUDE.md commands/spec-implement.md; do
+  check "workflow step present: $f" 'grep -q "cross-review" "$REPO/$f"'
+done
 echo "══ cross-review: $PASS ok, $FAIL failure(s)"
 [ "$FAIL" -eq 0 ]

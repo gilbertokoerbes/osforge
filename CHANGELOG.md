@@ -25,6 +25,7 @@ All notable changes to OSForge are recorded here. The format follows
   wrapper (`env`, `timeout`) or `bash -c`.
 - On-demand skill `cross-review`: claude reviews agy's work, or the reverse, on a disposable copy of the
   project with writing and shell blocked. It shows what would be sent and waits for the user's yes.
+  STANDARD and COMPLEX work now includes it as a step; skipping it requires a recorded reason.
 - On-demand skill `apple-design` (emilkowalski/skills, MIT): fluid motion and gestures. The
   `frontend-engineer` and `mobile-developer` agents point to it.
 - `scripts/check-stack-neutral.py` keeps stack defaults out of the core.

@@ -66,6 +66,12 @@ Delegate with `invoke_subagent` when a task is independent and self-contained.
 - Present specs and plans in OSForge Canvas (`osforge-canvas` skill) when its server is running,
   with a short summary in the chat. Use text when the user prefers it or the server is off.
 
+**Cross review** (`cross-review` skill): in STANDARD and COMPLEX work, claude reviews the whole change after tests and
+local reviews pass, before the final commit or PR. Name it in the plan, and that the project's files go to Anthropic:
+approving the plan is the yes to send. Run it in the main session, never in a subagent. In QUICK work, only on request
+or when the change touches auth, money, personal data, migrations or infrastructure. Always end with
+`Cross review: <verdict>` or `Cross review: not done — <reason>`.
+
 Bug fix: reproduce, isolate, understand, fix (`systematic-debugging`), then review.
 Security work: `security-auditor` agent, fix, audit again.
 

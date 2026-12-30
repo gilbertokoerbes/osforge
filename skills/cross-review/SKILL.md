@@ -27,13 +27,12 @@ runs the other CLI there with writing and shell blocked, and prints the review. 
    ```
 
    This sends nothing. It lists the reviewer, the changed files, the changed files that stay out, and how many files the
-   reviewer can read. By default it covers everything
-   since the branch left the default branch, uncommitted work included. `--base HEAD` limits it to uncommitted work.
+   reviewer can read. By default it covers everything since the branch left the default branch, uncommitted work
+   included. `--base HEAD` limits it to uncommitted work.
 
 3. **Ask before sending.** The review gives another company access to the project's files, not only the diff, and uses
-   that account's quota. Show the
-   preview and wait for a yes. A request that already names the reviewer ("ask agy to review this branch") is that yes
-   for this change, unless the preview shows something the user may not expect, such as another feature's files.
+   that account's quota. Show the preview and wait for a yes. A request that already names the reviewer ("ask agy to
+   review this branch"), or an approved plan that names the reviewer and the sending, is that yes for this change, unless the preview shows something the user may not expect, such as another feature's files.
 
 4. **Send.** Repeat the command with `--send`. It can take minutes: give the command a 10-minute timeout (600000 ms in
    Claude Code), longer than the script's own `--timeout` (540 s).

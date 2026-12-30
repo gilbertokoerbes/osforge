@@ -76,13 +76,20 @@ Derivation rules:
 - **Artifact:** Consolidated review report + list of edge cases
 - **Size:** Medium to Large
 
+### Cross Review
+- **Objective:** The other agent CLI reviews the whole change, read-only
+- **Skill:** `skills/cross-review`
+- **Reviewer:** {agy → Google | claude → Anthropic}. Approving this plan authorizes sending it the project's files
+- **Artifact:** `Cross review:` line with the verdict, or the reason it was not done
+- **Size:** Small
+
 ### Checkpoints
 - After Phase 1: approve the PRD (are all requirements covered?)
 - After Phase 2: approve the architecture (do the decisions make sense?)
 - After Phase 3: approve the decomposition (are stories implementable?)
 - After Phase 4: readiness gate must PASS
 - After each story: code review
-- After the Final Phase: approve for merge/deploy
+- After the Cross Review: approve the fixes, then merge/deploy
 
 ### Notes
 - If the PRD is too large (>5000 tokens), use `context-distillator` to compress it

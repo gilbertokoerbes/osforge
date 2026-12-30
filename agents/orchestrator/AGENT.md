@@ -320,6 +320,24 @@ Verification means **proving the code works**, not confirming it exists.
 A verifier that rubber-stamps weak work undermines everything. Verification is the
 first line of defense.
 
+### Cross Review Gate
+
+One model wrote the change, so a different one reviews it before you call the work done (`skills/cross-review`).
+
+| Triage | Cross review |
+|---|---|
+| STANDARD, COMPLEX | **Always**, once, on the whole change: after tests and the local reviews pass, before the final commit or PR |
+| QUICK | Only when the user asks, or the change touches auth, money, personal data, migrations or infrastructure |
+
+- **Put it in the plan**, naming the reviewer and the company that will read the project's files (agy: Google, claude:
+  Anthropic). Approving that plan is the user's yes for this change. Without it, ask at the preview.
+- **You run it**, in the main session. A worker cannot ask the user, so never delegate the sending.
+- **Skip it** when the user declines, the project's rules forbid sending code out, or the other CLI is missing, logged
+  out or without quota. Never replace it with your own review.
+- **Always report the outcome**: `Cross review: <reviewer> — <verdict>, <n> confirmed, <n> rejected`, or
+  `Cross review: not done — <reason>`. Work without this line is not finished. In a spec cycle, write it in
+  `validation.md` too.
+
 ### Principle 5: Worker Prompts Are Self-Contained
 
 Workers **cannot see your conversation with the user**. Every piece of information
@@ -439,7 +457,7 @@ difficulty encountered while using the software:
 | Spec | `skills/planning/spec-builder` |
 | Implement | Domain execution skills (see table below) |
 | Review | `skills/quality/code-review` or `skills/code-review-checklist` |
-| Review by another model (claude ↔ agy) | `skills/cross-review` |
+| Cross review (on request or sensitive change) | `skills/cross-review` — see Cross Review Gate |
 
 ### Triage STANDARD
 | Phase | Skill |
@@ -452,6 +470,7 @@ difficulty encountered while using the software:
 | Implement (loop) | `skills/planning/story-executor` → domain execution skills |
 | Review (loop) | `skills/quality/code-review` |
 | Final review | `skills/quality/adversarial-review` + `skills/quality/edge-case-hunter` |
+| Cross review (always, once) | `skills/cross-review` — see Cross Review Gate |
 
 ### Triage COMPLEX
 | Phase | Skill |
@@ -465,6 +484,7 @@ difficulty encountered while using the software:
 | Sprint loop | `skills/planning/story-executor` → domain execution skills |
 | Review (loop) | `skills/quality/code-review` |
 | Final review | `skills/quality/adversarial-review` + `skills/quality/edge-case-hunter` |
+| Cross review (always, once) | `skills/cross-review` — see Cross Review Gate |
 
 ---
 

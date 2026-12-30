@@ -48,7 +48,10 @@ Execute each task strictly in dependency order:
 1. Run the full suite: `<pm> test` → must have 0 failures
 2. Run build: `<pm> run build` → must have exit 0
 3. Run lint: `<pm> run lint` → must have 0 errors
-4. Create `.specs/features/[feature]/validation.md`:
+4. Cross review of the whole change by the other agent CLI (`cross-review` skill; it sends the project's files to
+   another company, so it needs the user's yes, given in the approved plan or at the preview). Fix what is confirmed
+   and approved, then repeat steps 1–3. If it is not done, record why
+5. Create `.specs/features/[feature]/validation.md`:
 
 ```markdown
 # Validation: [Feature Name]
@@ -58,6 +61,7 @@ Execute each task strictly in dependency order:
 - Tests: `<pm> test` — [N] passed, 0 failures, 0 skipped
 - Build: `<pm> run build` — exit 0
 - Lint: `<pm> run lint` — 0 errors
+- Cross review: [reviewer] — [verdict], [N] confirmed, [N] rejected | not done — [reason]
 
 ## Verified Acceptance Criteria
 | AC | Status | How verified |
@@ -73,7 +77,7 @@ Execute each task strictly in dependency order:
 - [pending item and reason]
 ```
 
-5. Suggest `/spec-measure` to record post-deploy metrics.
+6. Suggest `/spec-measure` to record post-deploy metrics.
 
 ## Rules
 - `<pm>` is the package manager of the project's lockfile. Replace every sample command with the project's real one
