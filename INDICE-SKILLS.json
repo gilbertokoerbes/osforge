@@ -461,7 +461,7 @@
   },
   {
     "name": "deployment-procedures",
-    "description": "Safe production deployment workflows with backup, post-deploy verification, and rollback for Vercel, Railway, VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rolling, blue-green, and cana",
+    "description": "Safe production deployment workflows with backup, post-deploy verification, and rollback for AWS (Terraform, Lambda, S3+CloudFront), VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rollin",
     "category": "☁️ Infrastructure / DevOps",
     "source": "skills",
     "source_emoji": "📦",
@@ -1578,6 +1578,16 @@
     "source_url": "",
     "local_path": "skills/smart-model-dispatch",
     "skill_dir": "smart-model-dispatch"
+  },
+  {
+    "name": "stack-aws-terraform",
+    "description": "Conventions for projects on AWS provisioned with Terraform - Lambda, API Gateway, Cognito, Aurora PostgreSQL, S3 and CloudFront, deployed by GitHub Actions with OIDC. Use in those projects when writing or reviewing .tf files, planning or running a deploy, changing a Lambda API, or hosting a frontend",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/stack-aws-terraform",
+    "skill_dir": "stack-aws-terraform"
   },
   {
     "name": "stack-nextjs-supabase",

@@ -506,3 +506,19 @@ collection per project); only telling agents to pass `--project` (it depends on 
 
 **Consequences.** Scripts that relied on the old default need `--all-projects` or `--global`. This separates
 projects by default but is not access control. Existing memories keep the project they were stored with.
+
+## ADR-022: External skills are pinned and downloaded, not copied
+
+**Context.** The deploy examples assumed Vercel. The reference stack is now AWS with Terraform, and AWS publishes good
+skills for its services: 26 folders, about 13 MB, more than all the skills of this repository, and updated often.
+
+**Decision.** `packs/external-skills.tsv` lists repository, full commit, path and license. `install-skill` fetches only the
+requested folder at that commit into the project, with its license. `stack-aws-terraform` holds our own conventions and
+says that the project's Terraform wins when an AWS skill suggests the console, the CLI, CDK or Amplify. The core stays
+stack-neutral (ADR-020).
+
+**Alternatives rejected.** Copying the skills here (size, stale copies); `aws configure agent-toolkit` (installs all of them
+globally, so their descriptions load in every session of every project); following the main branch (content could
+change without review).
+
+**Consequences.** The first install needs network. An update is a reviewed change of one commit.

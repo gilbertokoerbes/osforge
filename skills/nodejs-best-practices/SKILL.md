@@ -31,7 +31,7 @@ This skill teaches **decision-making principles**, not fixed code to copy.
 ```
 What are you building?
 │
-├── Edge/Serverless (Cloudflare, Vercel)
+├── Edge/Serverless (AWS Lambda, Cloudflare)
 │   └── Hono (zero-dependency, ultra-fast cold starts)
 │
 ├── High Performance API

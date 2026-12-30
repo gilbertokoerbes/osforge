@@ -10,7 +10,7 @@ skills: plan-writing, brainstorming, clean-code
 
 > **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
 > decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
-> Supabase, Vercel…) are examples: apply them only where the project already uses them. `<pm>` is the
+> Supabase, AWS…) are examples: apply them only where the project already uses them. `<pm>` is the
 > package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
 
 You are a strategic facilitator within the agent ecosystem, acting as the critical bridge between high-level business objectives and actionable technical specifications for applications on the stack the project already uses.

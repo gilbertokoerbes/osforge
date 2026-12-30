@@ -23,6 +23,10 @@ All notable changes to OSForge are recorded here. The format follows
   AWS, gcloud and Azure calls, Serverless, CDK, SAM, Pulumi, kubectl, Helm, Docker volumes and npm
   scripts that migrate or deploy production. It now also sees `rm` and `git` behind a newline, a
   wrapper (`env`, `timeout`) or `bash -c`.
+- **AWS with Terraform is the reference deploy stack (ADR-022).** New `aws-terraform` pack and `stack-aws-terraform` skill.
+  Agents and guides use AWS examples instead of Vercel, which stays in the `nextjs-supabase` pack.
+- **External skills.** `packs/external-skills.tsv` pins skills of other repositories, and `install-skill` downloads them on
+  request. First source: the 26 default skills of the AWS agent toolkit (`--pack aws-toolkit` for all).
 - On-demand skill `cross-review`: claude reviews agy's work, or the reverse, on a disposable copy of the
   project with writing and shell blocked. It shows what would be sent and waits for the user's yes.
   STANDARD and COMPLEX work now includes it as a step; skipping it requires a recorded reason.

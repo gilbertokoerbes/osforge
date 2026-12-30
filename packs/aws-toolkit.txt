@@ -1,0 +1,27 @@
+# All 26 default skills of the AWS agent toolkit (about 13 MB; prefer aws-terraform or single skills)
+amazon-bedrock
+aws-ai-ml
+aws-amplify
+aws-app-monetization
+aws-auth
+aws-billing-and-cost-management
+aws-cdk
+aws-cdk-blocks
+aws-cloudformation
+aws-compute
+aws-containers
+aws-database
+aws-deployment
+aws-iam
+aws-investigation
+aws-messaging-and-streaming
+aws-networking
+aws-observability
+aws-sdk-usage
+aws-security
+aws-serverless
+aws-storage
+aws-well-architected-review
+launch-with-aws
+ocr-document-processing-skill
+signing-in-to-aws

@@ -1,6 +1,6 @@
 # 📚 Índice Completo de Agent Skills
 
-> **Total:** 180 skills indexadas de 1 repositórios
+> **Total:** 181 skills indexadas de 1 repositórios
 > **Pasta local:** `~/Development/osforge/sources/` (fontes) e `~/Development/osforge/skills/` (curadas)
 >
 > 💡 **Dica de busca:** Use `Ctrl+F` / `Cmd+F` para pesquisar por palavra-chave.
@@ -14,31 +14,31 @@
 
 | Categoria | Qtd | % |
 |-----------|-----|---|
-| 🔒 Security | 51 | 28.3% |
-| ⚛️ React / Frontend | 28 | 15.6% |
-| 🤖 AI / ML / Agents | 27 | 15.0% |
-| 🔄 Workflow / Process | 23 | 12.8% |
-| 🧪 Testing | 18 | 10.0% |
-| 📝 Documentation / Writing | 10 | 5.6% |
+| 🔒 Security | 51 | 28.2% |
+| ⚛️ React / Frontend | 29 | 16.0% |
+| 🤖 AI / ML / Agents | 27 | 14.9% |
+| 🔄 Workflow / Process | 23 | 12.7% |
+| 🧪 Testing | 18 | 9.9% |
+| 📝 Documentation / Writing | 10 | 5.5% |
 | 🏗️ Architecture | 7 | 3.9% |
 | 🗄️ Database / Backend | 6 | 3.3% |
 | ☁️ Infrastructure / DevOps | 5 | 2.8% |
 | 📱 Mobile | 3 | 1.7% |
 | 📦 General | 2 | 1.1% |
-| **TOTAL** | **180** | **100%** |
+| **TOTAL** | **181** | **100%** |
 
 ### Por Origem
 
 | Origem | Repo | Qtd |
 |--------|------|-----|
-| skills | — | 180 |
+| skills | — | 181 |
 
 ---
 
 ## 🗂️ Sumário por Categoria
 
 - [🔒 Security (51)](#)
-- [⚛️ React / Frontend (28)](#)
+- [⚛️ React / Frontend (29)](#)
 - [🤖 AI / ML / Agents (27)](#)
 - [🔄 Workflow / Process (23)](#)
 - [🧪 Testing (18)](#)
@@ -111,7 +111,7 @@
 
 ## ⚛️ React / Frontend
 
-**28 skills**
+**29 skills**
 
 | Skill | Origem | Descrição | Path Local |
 |-------|--------|-----------|-----------|
@@ -138,6 +138,7 @@
 | **openui-genui-layout** | 📦 skills | UI planning and generation in Next.js. Use when: creating any page, screen, dashboard, form, table, layout component, route scaffold. Produces an Open… | `skills/openui-genui-layout/` |
 | **performance-profiling** | 📦 skills | Performance profiling principles: measure, analyze, and optimize using Core Web Vitals, Lighthouse, and profiling tools. Use when: slow page or poor L… | `skills/performance-profiling/` |
 | **react-performance** | 📦 skills | React and Next.js performance optimization rules from Vercel Engineering. Use when writing, reviewing, or refactoring React components, Next.js pages,… | `skills/react-performance/` |
+| **stack-aws-terraform** | 📦 skills | Conventions for projects on AWS provisioned with Terraform - Lambda, API Gateway, Cognito, Aurora PostgreSQL, S3 and CloudFront, deployed by GitHub Ac… | `skills/stack-aws-terraform/` |
 | **stack-nextjs-supabase** | 📦 skills | Conventions for projects on Next.js App Router with Prisma, Supabase, Bun, shadcn/ui and Vercel. Use in those projects when writing or reviewing Serve… | `skills/stack-nextjs-supabase/` |
 | **stitch-design-taste** | 📦 skills | Generates semantic DESIGN.md files for Google Stitch, encoding atmosphere, calibrated palette, typography, components, and anti-patterns in natural la… | `skills/stitch-design-taste/` |
 | **tailwind-patterns** | 📦 skills | Technical Tailwind CSS v4 patterns: CSS-first configuration with @theme, the Oxide engine, native container queries, design tokens as CSS variables, a… | `skills/tailwind-patterns/` |
@@ -286,7 +287,7 @@
 | **agency-support** | 📦 skills | Index of the Agency's 6 Support and Operations agents (Support Responder, Analytics Reporter, Executive Summary Generator, Finance Tracker, Legal Comp… | `skills/agency/support/` |
 | **aws-deploy** | 📦 skills | Deploy to AWS — pick the right service (Amplify, App Runner, ECS/Fargate, Lambda, S3+CloudFront), with least-privilege IAM, managed secrets, and rollb… | `skills/aws-deploy/` |
 | **claude-ci-actions** | 📦 skills | Automate PR review, issue triage, and CI/CD tasks with Claude Code GitHub Actions. Use when: setting up @claude in PRs/issues, configuring automated c… | `skills/claude-ci-actions/` |
-| **deployment-procedures** | 📦 skills | Safe production deployment workflows with backup, post-deploy verification, and rollback for Vercel, Railway, VPS+PM2, Docker, and Kubernetes. Use whe… | `skills/deployment-procedures/` |
+| **deployment-procedures** | 📦 skills | Safe production deployment workflows with backup, post-deploy verification, and rollback for AWS (Terraform, Lambda, S3+CloudFront), VPS+PM2, Docker, … | `skills/deployment-procedures/` |
 | **server-management** | 📦 skills | Server operations principles: process management (PM2, systemd, Docker), monitoring, logs, scaling, health checks, and troubleshooting. Use when: app … | `skills/server-management/` |
 
 ## 📱 Mobile
@@ -502,6 +503,7 @@ Lista compacta para busca rápida com `Ctrl+F`:
 - `smart-hooks` — skills — `skills/smart-hooks/`
 - `smart-model-dispatch` — skills — `skills/smart-model-dispatch/`
 - `spec-builder` — skills — `skills/planning/spec-builder/`
+- `stack-aws-terraform` — skills — `skills/stack-aws-terraform/`
 - `stack-nextjs-supabase` — skills — `skills/stack-nextjs-supabase/`
 - `stitch-design-export` — skills — `skills/stitch-design-export/`
 - `stitch-design-taste` — skills — `skills/stitch-design-taste/`
@@ -539,4 +541,4 @@ Lista compacta para busca rápida com `Ctrl+F`:
 
 ---
 
-*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 180 SKILL.md files.*
+*Índice gerado automaticamente por scripts/_generate_index_md.py a partir de 181 SKILL.md files.*

@@ -548,7 +548,9 @@ difficulty encountered while using the software:
 ### DevOps & Deploy
 | Need | Skill |
 |-------------|-------|
-| Vercel deploy | `skills/vercel-deploy` |
+| AWS + Terraform | `skills/stack-aws-terraform` + `skills/aws-deploy` |
+| AWS service in depth | official AWS skills: `install-skill --list aws` |
+| Vercel deploy (only on Vercel) | `skills/vercel-deploy` |
 | Deployment procedures | `skills/deployment-procedures` |
 | Server management | `skills/server-management` |
 | CI with Claude | `skills/claude-ci-actions` |

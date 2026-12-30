@@ -6,7 +6,8 @@ check-stack-neutral.py — the core must not assume a stack (ADR-020). Exit 1 on
 2. Always-on and workflow files name no product of the reference stack, except on lines that say "only on",
    "on Next.js", or are examples in the stack note.
 3. An agent that names one of those products carries the stack note.
-4. Every skill listed in packs/*.txt exists and is not in the core.
+4. Every skill listed in packs/*.txt exists, here or in packs/external-skills.tsv, and is not in the core.
+5. External skills are pinned to a full commit, have a safe path, and do not shadow a skill of this repository.
 Usage: python3 scripts/check-stack-neutral.py
 """
 import glob, os, re, sys
@@ -43,15 +44,27 @@ for p in sorted(set(everything)):
             bad.append(f"{p}:{n}: Bun command in the core: {line.strip()[:90]}")
 for p in strict:
     for n, line in enumerate(read(p).splitlines(), 1):
-        if NAMES.search(line) and "are examples unless" not in line and "(Next.js, Prisma, Supabase, Vercel…)" not in line:
+        if NAMES.search(line) and "are examples unless" not in line and "(Next.js, Prisma, Supabase, AWS…)" not in line:
             bad.append(f"{p}:{n}: product of one stack: {line.strip()[:90]}")
 for p in agents:
     if NAMES.search(read(p)) and NOTE not in read(p):
         bad.append(f"{p}: names a stack without the stack note")
+external = {}
+for n, line in enumerate(read("packs/external-skills.tsv").splitlines(), 1):
+    if not line or line.startswith("#"):
+        continue
+    where, col = f"packs/external-skills.tsv:{n}", line.split("\t")
+    if (len(col) != 5 or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", col[0]) or not col[1].startswith("https://")
+            or not re.fullmatch(r"[0-9a-f]{40}", col[2]) or not re.fullmatch(r"[\w-]+(?:/[\w-]+)*", col[3]) or not col[4]):
+        bad.append(f"{where}: expected name, https repository, 40-digit commit, path and license")
+        continue
+    if col[0] in external or os.path.isdir(f"skills/{col[0]}"):
+        bad.append(f"{where}: duplicate skill name: {col[0]}")
+    external[col[0]] = col
 packs = glob.glob("packs/*.txt")
 for p in packs:
     for s in listed(p):
-        if not os.path.isfile(f"skills/{s}/SKILL.md"):
+        if s not in external and not os.path.isfile(f"skills/{s}/SKILL.md"):
             bad.append(f"{p}: skill not found: {s}")
         if s in core:
             bad.append(f"{p}: {s} is also in the core")

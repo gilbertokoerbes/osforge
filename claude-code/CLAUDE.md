@@ -8,7 +8,7 @@
 > **ADR-001:** never edit `~/.claude/` directly. Edit `claude-code/CLAUDE.md` in the repo and run
 > `./deploy.sh`. Changing this file invalidates the prompt cache of every session — keep it stable.
 
-OSForge ships **180 skills**, **25 agents** (orchestrator + 24 specialists),
+OSForge ships **181 skills**, **25 agents** (orchestrator + 24 specialists),
 **9 `spec-*` commands**, hooks, and `osforge-db` (SQLite state + vector memory). Full rosters and
 operational reference live in the repo's `USAGE.md` — this file describes *how to orchestrate*, it doesn't catalog.
 
@@ -120,7 +120,7 @@ SHA-256). Mermaid inline is fine for a ≤4-node sketch in a reply; anything tha
 
 There is no default stack. Read it from the project: its rules, `project-context.md`, manifests, lockfile and
 infrastructure code. Use the package manager of the lockfile and never introduce a second one. Product names in
-agents and skills (Next.js, Prisma, Supabase, Vercel…) are examples unless the project uses them; `<pm>` stands for its
+agents and skills (Next.js, Prisma, Supabase, AWS…) are examples unless the project uses them; `<pm>` stands for its
 package manager. For a new project, ask. Stack conventions live in packs, installed per project with
 `install-skill.sh --pack <name>` (`--packs` lists them). Agents and skills defined by the project win over the generic
 ones with the same role.

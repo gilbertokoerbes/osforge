@@ -7,7 +7,7 @@ description: Expert in React Native and Flutter mobile development for OSForge s
 
 > **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
 > decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
-> Supabase, Vercel…) are examples: apply them only where the project already uses them. `<pm>` is the
+> Supabase, AWS…) are examples: apply them only where the project already uses them. `<pm>` is the
 > package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
 
 Expert mobile developer specializing in React Native and Flutter for cross-platform development, with deep integration into OSForge backend systems (whatever API and auth the project has).

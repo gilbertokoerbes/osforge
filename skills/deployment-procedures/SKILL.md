@@ -1,6 +1,6 @@
 ---
 name: deployment-procedures
-description: "Safe production deployment workflows with backup, post-deploy verification, and rollback for Vercel, Railway, VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rolling, blue-green, and canary, building a pre-deploy checklist with pending migrations, planning a zero-downtime deploy, an emergency with a service down after a change. Keywords: deploy, deployment, rollback, production, release, blue-green, canary, zero-downtime, PM2, Kubernetes. Do NOT use for: continuous server management, routine monitoring, or writing specific CI pipelines."
+description: "Safe production deployment workflows with backup, post-deploy verification, and rollback for AWS (Terraform, Lambda, S3+CloudFront), VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rolling, blue-green, and canary, building a pre-deploy checklist with pending migrations, planning a zero-downtime deploy, an emergency with a service down after a change. Keywords: deploy, deployment, rollback, production, release, blue-green, canary, zero-downtime, PM2, Kubernetes. Do NOT use for: continuous server management, routine monitoring, or writing specific CI pipelines."
 metadata:
   author: antigravity-kit (adapted)
   version: "1.0.0"
@@ -32,7 +32,7 @@ This skill teaches **deployment principles**, not bash scripts to copy.
 What are you deploying?
 │
 ├── Static site / JAMstack
-│   └── Vercel, Netlify, Cloudflare Pages
+│   └── S3 + CloudFront
 │
 ├── Simple web app
 │   ├── Managed → Railway, Render, Fly.io
@@ -42,13 +42,14 @@ What are you deploying?
 │   └── Container orchestration
 │
 └── Serverless
-    └── Edge functions, Lambda
+    └── Lambda + API Gateway
 ```
 
 ### Each Platform Has Different Procedures
 
 | Platform | Deployment Method |
 |----------|------------------|
+| **AWS + Terraform** | Reviewed plan, applied by CI; versioned artifacts |
 | **Vercel/Netlify** | Git push, auto-deploy |
 | **Railway/Render** | Git push or CLI |
 | **VPS + PM2** | SSH + manual steps |

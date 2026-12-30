@@ -32,7 +32,7 @@ Complete installation, configuration, and day-to-day usage instructions.
 Novo no OSForge? Leia nesta ordem:
 
 1. **Este USAGE.md §1-2** — instalação e deploy
-2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 180 skills
+2. **[`claude-code/SKILLS.md`](claude-code/SKILLS.md)** — índice de triggers das 181 skills
 3. **[`claude-code/CLAUDE.md`](claude-code/CLAUDE.md)** — orquestração de sessão, workflow de agentes, regras globais
 
 > **1 sessão = 1 projeto.** Nunca misture projetos em uma única sessão Claude Code — polui o contexto, duplica prompts de permissão e degrada a precisão do `resume`. Abra uma sessão-sede em `~/Development/osforge` para planejamento e uma sessão-satélite por projeto para execução. Detalhes completos em [§10](#10-operação-multi-projeto--sessão-sede-e-satélites).
@@ -189,9 +189,16 @@ The core names no stack: agents detect the framework, package manager, database 
 
 ```bash
 install-skill --packs                          # list the packs
-install-skill --pack nextjs-supabase           # Claude Code: .claude/skills/
-install-skill --agy --pack nextjs-supabase     # Antigravity: .agents/skills/
+install-skill --pack aws-terraform             # Claude Code: .claude/skills/
+install-skill --agy --pack aws-terraform       # Antigravity: .agents/skills/
+install-skill --list aws                       # AWS skills, stored here or external
+install-skill --agy aws-security               # one external skill
 ```
+
+**External skills** stay in their own repositories. `packs/external-skills.tsv` lists the name, repository, commit, path and
+license of each. `install-skill` downloads only the requested folder at that commit, copies it with its `LICENSE` and
+`NOTICE`, and records the origin in `.osforge-source`. It needs git and network the first time; the cache is in
+`~/.osforge/external/`. To update, review the upstream diff, change the commit and install again.
 
 To add a pack, write `skills/stack-<name>/SKILL.md` and list it, with any related skills, one per line in
 `packs/<name>.txt`. The first line is a comment with the description that `--packs` shows. Agents and skills defined by
@@ -280,7 +287,8 @@ the project win over the generic ones with the same role.
 
 **Optimization**
 - `predictive-failure` — Early risk analysis
-- `vercel-deploy` — Deploy, env vars, edge config
+- `stack-aws-terraform` — AWS with Terraform: state, plan review, Lambda, Aurora, CloudFront
+- `vercel-deploy` — Deploy, env vars, edge config (Vercel projects)
 
 ---
 
@@ -1305,7 +1313,7 @@ Conflict = the more specific level wins.
 To maximize cache hits on the Anthropic API, content splits into two blocks:
 
 - **🔒 Cacheable prefix (stable):** identity + safety (`~/.claude/CLAUDE.md`, top), `settings.json` (permissions/hooks),
-  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 180 skills).
+  the style spine inside `@SKILLS.md` (TypeScript strict, code style), the skills index (`@SKILLS.md`, 181 skills).
   **Keep it stable** — changing it invalidates every session's cache.
 - **🌊 Dynamic suffix (changes per session):** on-demand loaded skills, memory (`CLAUDE.local.md`, `.osforge/`),
   environment context (OS/dir/git), language preferences, active MCP instructions, context-window guidelines.
