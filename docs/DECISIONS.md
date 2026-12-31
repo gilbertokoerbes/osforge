@@ -442,3 +442,83 @@ contributors who want what is released run `--release`. Tests and CI's dry-run d
 network for `--release` (fetch); offline, check out a tag and deploy it, or `--force-branch`.
 
 **Date:** 2026-10-19.
+
+## ADR-019: Antigravity CLI as a second harness, through a generated plugin and a hook bridge; Cursor removed
+
+**Context.** OSForge targeted Claude Code and Cursor. Cursor got a thin copy (no `CLAUDE.md`
+equivalent, four hooks), and every hook carried a second payload format for it. Antigravity CLI
+(`agy`) has native plugins with skills, agents, rules, hooks and MCP servers.
+
+**Decision.**
+1. **Generated, not duplicated.** `scripts/build-agy-plugin.py` converts `skills/`, `commands/`,
+   `agents/`, `hooks/` and the manifest. `agy/` holds only what has no Claude counterpart. The
+   result is installed by the stateful deploy (ADR-015).
+2. **One bridge.** `hooks/agy-bridge.py` translates both ways and runs the existing scripts. Hooks
+   keep a single payload format.
+3. **Consent is never read from text.** agy has no user-prompt event, and `lastUserInput` can be
+   stale or written by another agent. GateGuard's chat grant is replaced by `force_ask` on retry.
+4. **Nothing on guesswork.** Hooks that need agy's undocumented transcript format stay off.
+5. **Limits are build errors.** agy cuts oversized files silently; the build fails instead.
+6. **Cursor is removed** instead of keeping three contracts.
+
+**Alternatives rejected.** Hand-written copies for agy (they drift); emitting `"allow"` when a hook
+has no objection (it skips agy's permission prompt); deriving a grant from `lastUserInput` with
+de-duplication (still unsafe in subagents).
+
+**Consequences.** agy sessions do not save the resume point by themselves and the route line is not
+enforced (`docs/AGY.md`). Cursor users stay on v5.3.1. ADR-006 (absolute hook paths) now concerns
+Claude Code only: agy runs plugin hooks from the plugin directory, with relative paths.
+
+## ADR-020: A stack-neutral core, with stack conventions in per-project packs
+
+**Context.** The core assumed Next.js, Supabase, Bun and Vercel. On another stack this was not only noise.
+It asked for row-level policies in systems with one database per tenant, ran `bun` in npm projects and
+designed Server Actions for REST back ends. Those rules were loaded in every session.
+
+**Decision.**
+1. **Detect, never assume.** Always-on instructions, agents and `spec-*` commands read the stack from the
+   project's rules, manifests, lockfile and infrastructure code. `<pm>` stands for its package manager.
+2. **Tenant isolation, not RLS.** The requirement is isolation, proven by a test. Row-level policies are
+   how shared tables get it.
+3. **A pack is a list of skills.** `packs/<name>.txt`, installed by `install-skill --pack`. No new format,
+   no deploy step, and it works in both harnesses.
+4. **GateGuard rules stay global.** `terraform destroy` is dangerous whether or not a pack is installed.
+5. **Checked in CI** by `scripts/check-stack-neutral.py`.
+
+**Alternatives rejected.** Glob rules per stack (`**/*.ts` matches every TypeScript project); detecting the
+stack in a hook and injecting a pack (one more moving part for something decided once per project).
+
+**Consequences.** Next.js/Supabase projects install the pack once. Some specialist agents keep examples of
+that stack, under a note that limits them to projects that use it.
+
+## ADR-021: Memory commands are scoped to the current project
+
+**Context.** The brain is one journal for all projects. `recall` without `--project` searched all of them, and
+`remember` without it stored a global memory, even inside a registered project. The instructions given to agents
+showed both commands without the flag, so facts of one project surfaced in another. A misspelled slug was accepted.
+
+**Decision.** Both commands resolve the project from the directory, with the order the hooks use. `recall` adds
+global memories, because techniques are meant to be shared. Looking across projects needs `--all-projects`.
+`remember` fails when it cannot tell the project, and unknown slugs fail in both.
+
+**Alternatives rejected.** One journal per project (global knowledge would need a second lookup, and the index a
+collection per project); only telling agents to pass `--project` (it depends on them remembering).
+
+**Consequences.** Scripts that relied on the old default need `--all-projects` or `--global`. This separates
+projects by default but is not access control. Existing memories keep the project they were stored with.
+
+## ADR-022: External skills are pinned and downloaded, not copied
+
+**Context.** The deploy examples assumed Vercel. The reference stack is now AWS with Terraform, and AWS publishes good
+skills for its services: 26 folders, about 13 MB, more than all the skills of this repository, and updated often.
+
+**Decision.** `packs/external-skills.tsv` lists repository, full commit, path and license. `install-skill` fetches only the
+requested folder at that commit into the project, with its license. `stack-aws-terraform` holds our own conventions and
+says that the project's Terraform wins when an AWS skill suggests the console, the CLI, CDK or Amplify. The core stays
+stack-neutral (ADR-020).
+
+**Alternatives rejected.** Copying the skills here (size, stale copies); `aws configure agent-toolkit` (installs all of them
+globally, so their descriptions load in every session of every project); following the main branch (content could
+change without review).
+
+**Consequences.** The first install needs network. An update is a reviewed change of one commit.

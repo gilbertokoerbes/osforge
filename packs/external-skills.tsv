@@ -1,0 +1,29 @@
+# Skills kept in their own repositories. install-skill downloads them on request, at the commit below, into the
+# project. Nothing of theirs is stored here. To update: review the upstream diff, then change the commit.
+# name	repository	commit	path	license
+amazon-bedrock	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/amazon-bedrock	Apache-2.0
+aws-ai-ml	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-ai-ml	Apache-2.0
+aws-amplify	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-amplify	Apache-2.0
+aws-app-monetization	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-app-monetization	Apache-2.0
+aws-auth	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-auth	Apache-2.0
+aws-billing-and-cost-management	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-billing-and-cost-management	Apache-2.0
+aws-cdk	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-cdk	Apache-2.0
+aws-cdk-blocks	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-cdk-blocks	Apache-2.0
+aws-cloudformation	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-cloudformation	Apache-2.0
+aws-compute	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-compute	Apache-2.0
+aws-containers	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-containers	Apache-2.0
+aws-database	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-database	Apache-2.0
+aws-deployment	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-deployment	Apache-2.0
+aws-iam	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-iam	Apache-2.0
+aws-investigation	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-investigation	Apache-2.0
+aws-messaging-and-streaming	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-messaging-and-streaming	Apache-2.0
+aws-networking	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-networking	Apache-2.0
+aws-observability	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-observability	Apache-2.0
+aws-sdk-usage	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-sdk-usage	Apache-2.0
+aws-security	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-security	Apache-2.0
+aws-serverless	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-serverless	Apache-2.0
+aws-storage	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-storage	Apache-2.0
+aws-well-architected-review	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/aws-well-architected-review	Apache-2.0
+launch-with-aws	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/launch-with-aws	Apache-2.0
+ocr-document-processing-skill	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/specialized-skills/ocr-document-processing-skill	Apache-2.0
+signing-in-to-aws	https://github.com/aws/agent-toolkit-for-aws	64a93ccb6955e4c140973fdab77910f515a9c7c9	skills/core-skills/signing-in-to-aws	Apache-2.0

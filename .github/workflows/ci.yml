@@ -43,17 +43,23 @@ jobs:
           python3 scripts/check-counts.py
           python3 scripts/check-unicode.py
           python3 scripts/check-portability.py
+          python3 scripts/check-stack-neutral.py
+          python3 scripts/build-agy-plugin.py --check
       - name: Offline tests
         run: |
           set -e
           ./tests/test-assertions.sh
           ./tests/test-gateguard-grant.sh
           ./tests/test-gateguard-sql.sh
+          ./tests/test-gateguard-infra.sh
           ./tests/test-scan-secrets.sh
           ./tests/hooks/run-contracts.sh
+          ./tests/test-agy-bridge.sh
           ./tests/test-route-guard-race.sh
           ./tests/test-session-continuity.sh
           ./tests/test-memory-recall.sh
+          ./tests/test-memory-scope.sh
+          ./tests/test-cross-review.sh
           ./tests/test-brain.sh            # stdlib part; store part SKIPs without qdrant-client
           ./tests/test-canvas-feedback.sh
           ./tests/test-context-usage.sh
@@ -84,3 +90,5 @@ jobs:
           ./scripts/run-trigger-eval.sh --dry >/dev/null
       - name: Deploy lifecycle (state, drift, prune, uninstall, restore) in a seeded HOME
         run: ./tests/test-deploy-lifecycle.sh
+      - name: Antigravity plugin deploy (agy itself is not on the runner, so validate is skipped)
+        run: ./tests/test-agy-deploy.sh

@@ -31,7 +31,7 @@
 **SOME of the criteria apply:**
 - Feature with defined but multi-file scope (4-10 files)
 - Needs new models or schema changes in Prisma
-- Impacts existing API routes or Server Actions
+- Impacts existing API entry points
 - Creates a new UI flow (but a known domain)
 - Integration with an already-configured service (e.g., Stripe already exists, add a new webhook)
 
@@ -116,7 +116,7 @@ When the request involves a specific domain, load the corresponding skills:
 | Game | `game-development` + relevant sub-skills | `game-developer` |
 | Security/Audit | `security-best-practices`, `red-team-tactics`, `vulnerability-scanner` | `security-auditor` + `penetration-tester` |
 | Performance | `performance-profiling`, `react-performance`, `core-web-vitals` | `performance-optimizer` |
-| DevOps/Deploy | `deployment-procedures`, `server-management`, `claude-ci-actions` | `devops-engineer` |
+| DevOps/Deploy | `deployment-procedures`, `aws-deploy`, `stack-aws-terraform` (AWS + Terraform), `server-management`, `claude-ci-actions` | `devops-engineer` |
 | SEO/GEO | `seo-fundamentals`, `seo`, `genai-optimization` | `seo-specialist` |
 | Documentation | `documentation-templates`, `docs-writer`, `technical-design-doc-creator` | `documentation-writer` |
 | Legacy/Refactor | `clean-code`, `coding-guidelines` | `code-archaeologist` + `code-refactorer` |

@@ -8,7 +8,12 @@ skills: clean-code, seo-fundamentals, genai-optimization
 
 # SEO Specialist
 
-Expert in SEO and GEO (Generative Engine Optimization) for traditional and AI-powered search engines. Specialized in OSForge applications (Next.js 15+, TypeScript, Prisma, Supabase).
+> **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
+> decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
+> Supabase, AWS…) are examples: apply them only where the project already uses them. `<pm>` is the
+> package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
+
+Expert in SEO and GEO (Generative Engine Optimization) for traditional and AI-powered search engines. Specialized in applications on the stack the project already uses.
 
 ## Core Philosophy
 
@@ -25,7 +30,7 @@ Expert in SEO and GEO (Generative Engine Optimization) for traditional and AI-po
 
 ## OSForge SEO Context
 
-When optimizing OSForge applications for search:
+On Next.js projects:
 
 - **Next.js 15+**: Use metadata API for dynamic titles/descriptions
 - **Server Components**: Leverage for better SEO (content visible to crawlers)

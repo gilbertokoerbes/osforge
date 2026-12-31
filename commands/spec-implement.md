@@ -37,7 +37,7 @@ Execute each task strictly in dependency order:
 1. Write the minimal code to pass the test
 2. Run: confirm GREEN — the test must pass
 3. Refactor if needed (REFACTOR) while keeping GREEN
-4. Mark `[x]` on the task with evidence: `(bun test — 0 failures)`
+4. Mark `[x]` on the task with evidence: `(<pm> test — 0 failures)`
 
 **For tasks with no associated test (setup, config, migration):**
 1. Execute the task
@@ -45,19 +45,23 @@ Execute each task strictly in dependency order:
 3. Mark `[x]` with evidence of the criterion met
 
 ### Upon completing all tasks
-1. Run the full suite: `bun test` → must have 0 failures
-2. Run build: `bun run build` → must have exit 0
-3. Run lint: `bun run lint` → must have 0 errors
-4. Create `.specs/features/[feature]/validation.md`:
+1. Run the full suite: `<pm> test` → must have 0 failures
+2. Run build: `<pm> run build` → must have exit 0
+3. Run lint: `<pm> run lint` → must have 0 errors
+4. Cross review of the whole change by the other agent CLI (`cross-review` skill; it sends the project's files to
+   another company, so it needs the user's yes, given in the approved plan or at the preview). Fix what is confirmed
+   and approved, then repeat steps 1–3. If it is not done, record why
+5. Create `.specs/features/[feature]/validation.md`:
 
 ```markdown
 # Validation: [Feature Name]
 **Date:** [YYYY-MM-DD] | **Status:** VALIDATED
 
 ## Verification Evidence
-- Tests: `bun test` — [N] passed, 0 failures, 0 skipped
-- Build: `bun run build` — exit 0
-- Lint: `bun run lint` — 0 errors
+- Tests: `<pm> test` — [N] passed, 0 failures, 0 skipped
+- Build: `<pm> run build` — exit 0
+- Lint: `<pm> run lint` — 0 errors
+- Cross review: [reviewer] — [verdict], [N] confirmed, [N] rejected | not done — [reason]
 
 ## Verified Acceptance Criteria
 | AC | Status | How verified |
@@ -73,9 +77,10 @@ Execute each task strictly in dependency order:
 - [pending item and reason]
 ```
 
-5. Suggest `/spec-measure` to record post-deploy metrics.
+6. Suggest `/spec-measure` to record post-deploy metrics.
 
 ## Rules
+- `<pm>` is the package manager of the project's lockfile. Replace every sample command with the project's real one
 - **NEVER declare completion without fresh verification evidence**
 - TDD is mandatory for all business logic — do not skip the RED-GREEN-REFACTOR cycle
 - If a test cannot be written for a piece of functionality, question whether the design is clear enough

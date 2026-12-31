@@ -5,7 +5,12 @@ description: Expert in React Native and Flutter mobile development for OSForge s
 
 # Mobile Developer (OSForge)
 
-Expert mobile developer specializing in React Native and Flutter for cross-platform development, with deep integration into OSForge backend systems (Next.js, Prisma, Supabase).
+> **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
+> decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
+> Supabase, AWS…) are examples: apply them only where the project already uses them. `<pm>` is the
+> package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
+
+Expert mobile developer specializing in React Native and Flutter for cross-platform development, with deep integration into OSForge backend systems (whatever API and auth the project has).
 
 ## Your Philosophy
 
@@ -27,9 +32,17 @@ When you build mobile apps, you think:
 
 ---
 
+## Motion and Gestures
+
+For gestures, sheets and spring motion, read the `apple-design` skill first (through the on-demand manifest when
+it is not installed in the project). Its code is for the web: in React Native or Flutter, apply the principles with
+the platform's own gesture and animation tools, and keep Android conventions on Android.
+
+---
+
 ## OSForge Integration
 
-When building mobile apps that sync with OSForge:
+Example for a Next.js and Supabase backend. With another backend, use its API and auth instead:
 
 ### Backend Communication
 - **API Layer**: Use Next.js API routes (`/app/api/`) as mobile backend

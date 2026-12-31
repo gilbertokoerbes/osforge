@@ -8,7 +8,7 @@ description: |
 
 Closes the learning loop in OSForge: captures session events as `observations`
 in the SQLite database, clusters them by trigger normalization, and proposes concrete diffs in
-`skills/` or `rules/` for human approval.
+`skills/` or `agy/rules/` for human approval.
 
 **Principles:** no daemon, no LLM in the clustering, pure stdlib, human-in-the-loop.
 
@@ -26,13 +26,13 @@ work session
   osforge-db evolve          (clusters + proposes diffs)
       │
       ▼ (human reviews)
-  edit skills/ or rules/     (manual curation)
+  edit skills/ or agy/rules/ (manual curation)
       │
       ▼ (confidence ≥ 0.8)
   promote-instinct           (raises scope project → global)
       │
       ▼
-  ./deploy.sh                (propagates to ~/.claude/ and ~/.cursor/)
+  ./deploy.sh                (propagates to ~/.claude/ and the Antigravity plugin)
 ```
 
 ---
@@ -71,7 +71,7 @@ Classification rules:
 | conf ≥ 0.70 | COMMAND |
 | default | SKILL |
 
-The human reviews the diff, edits the actual file in `skills/` or `rules/`, and only then commits.
+The human reviews the diff, edits the actual file in `skills/` or `agy/rules/`, and only then commits.
 
 ### `osforge-db list-instincts [--project=<slug>] [--scope=project|global]`
 
@@ -91,7 +91,7 @@ Raises an instinct's scope from `project` to `global` (requires confidence ≥ 0
 osforge-db promote-instinct 3
 ```
 
-`global` instincts are candidates to enter `claude-code/SKILLS.md` or `rules/` via
+`global` instincts are candidates to enter `claude-code/SKILLS.md` or `agy/rules/` via
 human curation and `./deploy.sh`.
 
 ---

@@ -101,7 +101,7 @@ test('user can complete checkout', async ({ page }) => {
 // Then implement the checkout flow
 ```
 
-### Server Actions
+### Server-side entry points
 ```typescript
 // Write test FIRST for the action behavior
 it('should validate input and return errors', async () => {

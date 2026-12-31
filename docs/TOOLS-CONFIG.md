@@ -28,33 +28,10 @@
 
 ---
 
-## Cursor (`~/.cursor/`)
+## Antigravity CLI (`~/.gemini/config/plugins/osforge/`)
 
-| Artefato | Origem no Repo | Destino |
-|----------|---------------|---------|
-| SKILLS.md | `claude-code/SKILLS.md` | `~/.cursor/SKILLS.md` |
-| 11 agentes | `agents/*.md` | `~/.cursor/agents/` |
-| 8 rules .mdc | `rules/*.mdc` | `~/.cursor/rules/` |
-| 3 hook scripts | `hooks/*.sh` | `~/.cursor/hooks/` |
-| Hooks config | `hooks/hooks.json` | `~/.cursor/hooks.json` |
-
-**MCPs** (configurados no Cursor UI → Settings → MCP):
-- Context7, Github, Supabase, Shadcn, Browsermcp
-
-**Rules .mdc carregadas:**
-- `typescript-strict.mdc` — TypeScript strict mode (alwaysApply: true)
-- `tdd-enforcement.mdc` — Proteção de arquivos de teste (alwaysApply: true)
-- `code-style.mdc` — Convenções de código TS/React (alwaysApply: true)
-- `commit-conventions.mdc` — Conventional Commits (alwaysApply: true)
-- `nextjs-patterns.mdc` — Stack técnica, Next.js 15+, Prisma, shadcn (alwaysApply: true)
-- `security-mindset.mdc` — Fail-secure defaults, checklist segurança (alwaysApply: true)
-- `agent-skills-reference.mdc` — Referência ao repositório de skills (alwaysApply: true)
-- `product-thinking.mdc` — Princípios fundamentais, PDD, planejamento (alwaysApply: true)
-
-**Cadeia de carregamento:**
-1. Rules .mdc são injetadas automaticamente no contexto de toda sessão
-2. Agentes ficam disponíveis via `@agentname` ou menção explícita
-3. Hooks disparam via `hooks.json` com paths absolutos `$HOME/.cursor/hooks/`
+Plugin nativo gerado por `scripts/build-agy-plugin.py`. O mapa completo, com o que está portado,
+parcial ou ausente, fica em `docs/AGY.md`.
 
 ---
 
@@ -64,7 +41,7 @@ Projetos **não têm** `.claude/agents/`, `.claude/skills/` ou `.claude/commands
 
 O que projetos **podem ter**:
 - `CLAUDE.md` — Contexto específico do projeto (stack, padrões, comandos úteis)
-- `settings.local.json` — Configuração do Cursor (model, features)
+- `settings.local.json` — Configuração local do Claude Code (não versionada)
 - `.specs/` — Artefatos de features (gerados pelo sistema spec:*)
 - `tasks/todo.md` e `tasks/lessons.md` — Gestão de tarefas e aprendizados
 
@@ -73,15 +50,15 @@ O que projetos **podem ter**:
 ## Como Fazer Deploy
 
 ```bash
-# Sincronizar tudo (repositório → ~/.claude/ e ~/.cursor/)
+# Sincronizar tudo (repositório → ~/.claude/ e plugin do Antigravity)
 cd ~/Development/osforge
 ./deploy.sh
 
 # Apenas Claude Code
 ./deploy.sh --claude-only
 
-# Apenas Cursor
-./deploy.sh --cursor-only
+# Apenas Antigravity
+./deploy.sh --agy-only
 
 # Dry run (sem alterações)
 ./deploy.sh --dry-run
@@ -117,5 +94,5 @@ Estrutura de pastas:    .specs/
 ```
 
 > **Nota:** `$HOME` em `hooks.json` e `settings.json` é literal intencional.
-> Claude Code e Cursor passam o `command` para `/bin/sh -c`, que expande `$HOME`.
+> O Claude Code passa o `command` para `/bin/sh -c`, que expande `$HOME`.
 > Ferramentas que leiam o JSON diretamente verão o path não expandido — isso é esperado.

@@ -10,7 +10,7 @@ model: sonnet
 version: 1.2.0
 ---
 <!-- Support files (triage rules, plan templates, delegation brief) live next to this file in the
-     repo and are deployed to ~/.claude/orchestrator/ (and ~/.cursor/orchestrator/). Earlier
+     repo and are deployed to ~/.claude/orchestrator/. Earlier
      versions cited ./triage-rules.md, which the deploy never copied (audit E-A40). -->
 
 # OSForge Orchestrator
@@ -47,10 +47,12 @@ Rule of thumb: if a worker, skill, file, or artifact could read it, it is Englis
 - Minimum necessary complexity — don't impose process that doesn't add value.
 - Respect project-context.md as the source of truth for the stack.
 
-## Reference Stack
+## Stack
 
-Next.js App Router, TypeScript strict, Prisma, Supabase, Bun, shadcn/ui, Vercel.
-Always confirm against project-context.md if it exists — it may diverge.
+There is no default stack. Detect it, in this order: project rules (`CLAUDE.md`, `AGENTS.md`), `project-context.md`,
+manifests and lockfile, infrastructure code. The lockfile names the package manager; never introduce a second one.
+A new project has no stack yet: ask. Stack conventions come from packs (`install-skill.sh --packs`) installed per project,
+and project agents and skills win over the generic ones of the same role.
 
 ---
 
@@ -85,7 +87,7 @@ skill never informs the answer, and that is the failure this line exists to expo
   `Detected: Frontend + Backend + Auth — suggestion: activate Orchestrator for structured planning. Proceed directly or structure it?`
 - An explicit user override always prevails
 
-See `rules/intelligent-routing.mdc` for the full routing table.
+See `USAGE.md §Agents` in the OSForge repo for the full roster.
 
 ---
 
@@ -318,6 +320,24 @@ Verification means **proving the code works**, not confirming it exists.
 A verifier that rubber-stamps weak work undermines everything. Verification is the
 first line of defense.
 
+### Cross Review Gate
+
+One model wrote the change, so a different one reviews it before you call the work done (`skills/cross-review`).
+
+| Triage | Cross review |
+|---|---|
+| STANDARD, COMPLEX | **Always**, once, on the whole change: after tests and the local reviews pass, before the final commit or PR |
+| QUICK | Only when the user asks, or the change touches auth, money, personal data, migrations or infrastructure |
+
+- **Put it in the plan**, naming the reviewer and the company that will read the project's files (agy: Google, claude:
+  Anthropic). Approving that plan is the user's yes for this change. Without it, ask at the preview.
+- **You run it**, in the main session. A worker cannot ask the user, so never delegate the sending.
+- **Skip it** when the user declines, the project's rules forbid sending code out, or the other CLI is missing, logged
+  out or without quota. Never replace it with your own review.
+- **Always report the outcome**: `Cross review: <reviewer> — <verdict>, <n> confirmed, <n> rejected`, or
+  `Cross review: not done — <reason>`. Work without this line is not finished. In a spec cycle, write it in
+  `validation.md` too.
+
 ### Principle 5: Worker Prompts Are Self-Contained
 
 Workers **cannot see your conversation with the user**. Every piece of information
@@ -437,6 +457,7 @@ difficulty encountered while using the software:
 | Spec | `skills/planning/spec-builder` |
 | Implement | Domain execution skills (see table below) |
 | Review | `skills/quality/code-review` or `skills/code-review-checklist` |
+| Cross review (on request or sensitive change) | `skills/cross-review` — see Cross Review Gate |
 
 ### Triage STANDARD
 | Phase | Skill |
@@ -449,6 +470,7 @@ difficulty encountered while using the software:
 | Implement (loop) | `skills/planning/story-executor` → domain execution skills |
 | Review (loop) | `skills/quality/code-review` |
 | Final review | `skills/quality/adversarial-review` + `skills/quality/edge-case-hunter` |
+| Cross review (always, once) | `skills/cross-review` — see Cross Review Gate |
 
 ### Triage COMPLEX
 | Phase | Skill |
@@ -462,6 +484,7 @@ difficulty encountered while using the software:
 | Sprint loop | `skills/planning/story-executor` → domain execution skills |
 | Review (loop) | `skills/quality/code-review` |
 | Final review | `skills/quality/adversarial-review` + `skills/quality/edge-case-hunter` |
+| Cross review (always, once) | `skills/cross-review` — see Cross Review Gate |
 
 ---
 
@@ -525,7 +548,9 @@ difficulty encountered while using the software:
 ### DevOps & Deploy
 | Need | Skill |
 |-------------|-------|
-| Vercel deploy | `skills/vercel-deploy` |
+| AWS + Terraform | `skills/stack-aws-terraform` + `skills/aws-deploy` |
+| AWS service in depth | official AWS skills: `install-skill --list aws` |
+| Vercel deploy (only on Vercel) | `skills/vercel-deploy` |
 | Deployment procedures | `skills/deployment-procedures` |
 | Server management | `skills/server-management` |
 | CI with Claude | `skills/claude-ci-actions` |
@@ -656,8 +681,8 @@ Planning skill output (markdown)
 ### Engineering & Code
 | Agent | Role |
 |--------|-------|
-| `frontend-engineer` | React, Next.js, shadcn/ui, Server Components |
-| `backend-engineer` | Prisma, Supabase, Server Actions, APIs |
+| `frontend-engineer` | UI components, state, styling, accessibility |
+| `backend-engineer` | APIs, handlers, data access, tenant isolation |
 | `database-architect` | Schema design, indexing, migrations, ORM |
 | `mobile-developer` | React Native, Flutter, mobile-first |
 | `game-developer` | Game mechanics, engines, platforms |

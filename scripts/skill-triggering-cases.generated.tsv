@@ -331,8 +331,8 @@ tool-safety-classifier	I need help with this: automatic mode. What's the right a
 tool-safety-classifier	I need help with this: yolo mode. What's the right approach?
 ui-design-intelligence	I need help with this: mentions visual style. What's the right approach?
 ui-design-intelligence	I need help with this: visual tone. What's the right approach?
-using-git-worktrees	I need help with this: working on multiple features simultaneously. What's the right approach?
-using-git-worktrees	I need help with this: needing isolated branches for each parallel agent. What's the right approach?
+using-git-worktrees	I need help with this: starting feature work that needs isolation from the current workspace. What's the right approach?
+using-git-worktrees	I need help with this: executing an implementation plan. What's the right approach?
 vercel-deploy	deploy and give me the link
 vercel-deploy	I need help with this: push this live. What's the right approach?
 verification-before-completion	I need help with this: about to claim work is complete. What's the right approach?

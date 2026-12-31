@@ -68,7 +68,7 @@ module.exports = {
 |------|---------|
 | **Sentry** | Error tracking |
 | **Datadog** | APM, infrastructure |
-| **Vercel Analytics** | Web vitals |
+| **CloudWatch** | AWS metrics, logs, alarms, web vitals (RUM) |
 | **Prometheus + Grafana** | Self-hosted metrics |
 
 ---
@@ -108,7 +108,7 @@ app.get('/health/ready', async (req, res) => {
 
 ### Auto-scaling
 ```yaml
-# Vercel: Automatic
+# AWS Lambda: automatic, up to the reserved concurrency
 # Fly.io
 [[services]]
   internal_port = 3000

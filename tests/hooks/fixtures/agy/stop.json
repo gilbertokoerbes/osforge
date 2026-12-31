@@ -1,0 +1,15 @@
+{
+  "executionNum": 1,
+  "terminationReason": "NO_TOOL_CALL",
+  "fullyIdle": true,
+  "conversationId": "agy-fixture",
+  "workspacePaths": [
+    "__HOME__/proj"
+  ],
+  "transcriptPath": "__HOME__/none.jsonl",
+  "artifactDirectoryPath": "__HOME__/none",
+  "modelName": "auto",
+  "lastUserInput": "ok",
+  "cwd": "__HOME__/proj",
+  "hookEventName": "Stop"
+}

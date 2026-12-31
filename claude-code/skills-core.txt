@@ -26,10 +26,9 @@
 # agency/design, mobile-design) — ~3.2k tokens per session. Reverting one is a
 # one-line edit here; prefer that over guessing.
 #
-# Next candidates, deliberately NOT demoted for lack of usage data:
-# tailwind-patterns, frontend-ui-system, nextjs-react-expert (~0.4k tokens).
-# They are stack-bound, so per-project install is the right home — but this
-# stack is the default here, so measure with `osforge-db evolve` before cutting.
+# 2026-12: nextjs-react-expert and frontend-ui-system moved to packs/nextjs-supabase.txt
+# (ADR-020): the core is stack-neutral, and stack skills are installed per project with
+# `install-skill.sh --pack <name>`.
 
 app-builder
 autorefine-skill
@@ -48,9 +47,7 @@ dispatching-parallel-agents
 domain-modeling
 finishing-a-development-branch
 frontend-design
-frontend-ui-system
 grilling
-nextjs-react-expert
 osforge-canvas
 output-enforcement
 planning/arch-builder
@@ -75,6 +72,7 @@ tailwind-patterns
 tdd-workflow
 tool-safety-classifier
 ui-design-intelligence
+using-git-worktrees
 verification-before-completion
 visual-planner
 web-design-guidelines

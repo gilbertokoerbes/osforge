@@ -200,7 +200,7 @@ def store_settings(probe_timeout=0.3):
 def _load_scrub():
     here = Path(__file__).resolve().parent
     cands = [here.parent / "hooks" / "lib", _home() / ".claude" / "hooks" / "lib",
-             _home() / ".cursor" / "hooks" / "lib"]
+             _home() / ".gemini" / "config" / "plugins" / "osforge" / "hooks" / "lib"]
     try:
         cands.append(Path((osforge_dir() / "repo-path").read_text().strip()) / "hooks" / "lib")
     except OSError:
@@ -327,7 +327,8 @@ def matches(rec, flt):
         return False
     if flt.get("global") and rec.get("project") is not None:
         return False
-    if flt.get("project") and rec.get("project") != flt["project"]:
+    if flt.get("project") and rec.get("project") != flt["project"] and not (
+            flt.get("with_global") and rec.get("project") is None):
         return False
     ts = rec.get("created_ts") or 0
     if flt.get("since_ts") is not None and ts < flt["since_ts"]:
@@ -696,7 +697,9 @@ def _qfilter(flt):
     if flt.get("global"):
         must.append(qm.IsNullCondition(is_null=qm.PayloadField(key="project")))
     elif flt.get("project"):
-        must.append(qm.FieldCondition(key="project", match=qm.MatchValue(value=flt["project"])))
+        own = qm.FieldCondition(key="project", match=qm.MatchValue(value=flt["project"]))
+        must.append(qm.Filter(should=[own, qm.IsNullCondition(is_null=qm.PayloadField(key="project"))])
+                    if flt.get("with_global") else own)
     if flt.get("since_ts") is not None or flt.get("until_ts") is not None:
         must.append(qm.FieldCondition(key="created_ts", range=qm.Range(
             gte=flt.get("since_ts"), lt=flt.get("until_ts"))))

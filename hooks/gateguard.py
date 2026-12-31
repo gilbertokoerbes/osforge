@@ -19,7 +19,8 @@ A/B tests — their number, not ours; OSForge measures it in experiment E6 (docs
                  instruction.
 
 ── Fail-open / Fail-closed policy ─────────────────────────────────────────────
-  FAIL-CLOSED for destructive Bash (rm -rf, git push --force, DROP/TRUNCATE, etc.)
+  FAIL-CLOSED for destructive Bash (rm -rf, git push --force, DROP/TRUNCATE,
+    terraform apply/destroy, aws … delete-*, serverless remove, etc.)
     when the JSON input is valid but command cannot be parsed: we deny and ask for
     facts. This is the high-signal gate and must not silently pass.
   FAIL-OPEN for everything else (JSON parse error, unknown tool name, state I/O
@@ -65,6 +66,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import tempfile
 import time
@@ -256,6 +258,192 @@ def _is_destructive_git(cmd: str) -> bool:
     return False
 
 
+# ── Infrastructure and deployment tools ───────────────────────────────────────
+#
+# Unlike SQL, the signal here is the program plus its subcommand, so the command is
+# tokenised (quotes, `;`, `&&`, pipes, newlines, wrappers such as `sudo`, `npx` and
+# `aws-vault exec x --`) and only what would actually RUN is inspected. Searching or
+# documenting `terraform destroy` is not running it.
+#
+# Every `terraform apply` counts, with or without -auto-approve: agents have no TTY to
+# answer the prompt, and `terraform apply plan.out` never prompts. `plan` stays free.
+#
+# Known limits, accepted: scripts and Makefile targets are opaque (`./deploy.sh`,
+# `make destroy`), and so is a command built from variables or run inside a language
+# runtime. `prisma migrate deploy` is routine and stays free (test-gateguard-sql FP7);
+# the npm script that names production does not. This reduces accidents; it is not an
+# access control. Production needs credentials that cannot destroy it.
+
+_HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1([^\n]*)\n.*?(?:\n[ \t]*\2(?=\s|$)|\Z)", re.S)
+_READS_SCRIPT = re.compile(r"(?:^|[\s;&|(/])(?:bash|sh|zsh|dash|ksh|ssh)\b[^;&|]*$")
+_ASSIGNMENT = re.compile(r"^[A-Za-z_]\w*=")
+_SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+# wrapper → its options that take a value
+_WRAPPERS = {
+    "sudo": {"-u", "-g", "-h", "-p", "-C", "-D", "-R", "-T", "-r", "-t", "--user", "--group"},
+    "doas": {"-u", "-C"}, "env": {"-u", "-C", "-S", "--unset", "--chdir"},
+    "time": {"-f", "-o"}, "nohup": set(), "command": set(), "exec": {"-a"}, "nice": {"-n"},
+    "stdbuf": {"-i", "-o", "-e"}, "timeout": {"-k", "-s", "--kill-after", "--signal"},
+    "xargs": {"-I", "-n", "-P", "-L", "-d", "-a", "-s", "-E"},
+    "npx": {"-p", "--package"}, "bunx": {"-p", "--package"}, "pnpx": {"-p", "--package"}, "dotenv": {"-e", "-v"},
+}
+_RUNNERS = {"npm": {"exec", "x"}, "pnpm": {"exec", "dlx"}, "yarn": {"exec", "dlx"}, "bun": {"x"}}
+_SHELL_KEYWORDS = {"!", "{", "if", "then", "else", "elif", "do", "while", "until"}
+_AWS_VALUE_FLAGS = {"--profile", "--region", "--output", "--endpoint-url", "--query", "--color", "--ca-bundle",
+                    "--cli-read-timeout", "--cli-connect-timeout", "--cli-binary-format"}
+_AWS_DESTRUCTIVE = re.compile(r"(?:^|-)(?:delete|terminate|purge|destroy|deregister)(?:-|$)|^schedule-key-deletion$")
+_PROD_SCRIPT = re.compile(r"(?:^|[:_.-])(?:prod|production)(?:$|[:_.-])", re.I)
+_RISKY_SCRIPT = re.compile(r"migrat|deploy|seed|reset|rollback|(?:^|[:_.-])db(?:$|[:_.-])", re.I)
+_DESTROY_SCRIPT = re.compile(r"(?:^|[:_.-])(?:destroy|teardown|nuke)(?:$|[:_.-])|(?:^|[:_.-])db[:_.-](?:drop|wipe|reset)", re.I)
+
+
+def _drop_heredoc(m) -> str:
+    """A heredoc body is text, unless the program that reads it is a shell."""
+    line = m.string[m.string.rfind("\n", 0, m.start()) + 1:m.start()]
+    body = m.group(0).split("\n", 1)[1] if _READS_SCRIPT.search(line) else ""
+    return " " + m.group(3) + "\n" + body
+
+
+def _segments(cmd: str) -> list:
+    """Split a command line into token lists, one per simple command."""
+    text = _HEREDOC.sub(_drop_heredoc, cmd).replace("\\\n", " ")
+    try:
+        lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()\n`")
+        lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""
+        tokens = list(lex)
+    except ValueError:                       # unbalanced quotes: a rough split still catches the plain cases
+        tokens = re.sub(r"([;&|()\n`])", r" \1 ", text).replace('"', " ").replace("'", " ").split(" ")
+    out, cur = [], []
+    for t in tokens:
+        if t and not t.strip(";&|()\n`"):
+            out.append(cur)
+            cur = []
+        elif t:
+            cur.append(t)
+    out.append(cur)
+    return [s for s in out if s]
+
+
+def _unwrap(tokens: list) -> list:
+    """Drop assignments and wrappers until the program that really runs comes first."""
+    t = list(tokens)
+    while t:
+        name = os.path.basename(t[0])
+        if _ASSIGNMENT.match(t[0]) or name in _SHELL_KEYWORDS:
+            t = t[1:]
+        elif name in ("aws-vault", "op", "doppler", "infisical", "chamber") and "--" in t:
+            t = t[t.index("--") + 1:]
+        elif name in _RUNNERS and len(t) > 1 and t[1] in _RUNNERS[name]:
+            t = ["npx"] + t[2:]
+        elif name in _WRAPPERS:
+            takes_value, t = _WRAPPERS[name], t[1:]
+            while t and (t[0].startswith("-") or (name in ("env", "sudo") and _ASSIGNMENT.match(t[0]))):
+                t = t[2:] if t[0] in takes_value else t[1:]
+            if name == "timeout":
+                t = t[1:]                    # the duration
+        else:
+            return [name] + t[1:]
+    return []
+
+
+def _words(args: list, takes_value=frozenset()) -> list:
+    """Positional arguments, lowercased, without options or the values they take."""
+    out, skip = [], False
+    for a in args:
+        if skip:
+            skip = False
+        elif a in takes_value:
+            skip = True
+        elif not a.startswith("-"):
+            out.append(a.lower())
+    return out
+
+
+def _is_destructive_infra(tokens: list) -> bool:
+    if not tokens:
+        return False
+    prog, args = tokens[0].lower(), tokens[1:]
+    prog = re.sub(r"@[\w.^~-]+$", "", prog)              # npx serverless@3 …
+    flags = {a.split("=", 1)[0] for a in args if a.startswith("-")}
+    if flags & {"--help", "-help"}:
+        return False
+    w = _words(args)
+    first, second = (w + ["", ""])[:2]
+
+    if prog in ("terraform", "tofu", "terragrunt"):
+        if prog == "terragrunt" and first in ("run-all", "run", "stack"):
+            return bool({"apply", "destroy"} & set(w[1:]))
+        return (first in ("apply", "destroy", "force-unlock")
+                or (first == "state" and second in ("rm", "push", "replace-provider"))
+                or (first == "workspace" and second == "delete"))
+    if prog == "aws":
+        w = _words(args, _AWS_VALUE_FLAGS)
+        service, op = (w + ["", ""])[:2]
+        if flags & {"--dry-run", "--dryrun"} or "help" in w[:3]:
+            return False
+        if service == "s3":
+            return op in ("rm", "rb") or (op == "sync" and "--delete" in flags)
+        return bool(_AWS_DESTRUCTIVE.search(op))
+    if prog in ("serverless", "sls", "osls"):
+        return first in ("remove", "rollback")
+    if prog == "cdk":
+        return first == "destroy"
+    if prog == "sam":
+        return first == "delete"
+    if prog == "pulumi":
+        return first == "destroy" or (first == "up" and bool(flags & {"--yes", "-y"})) or w[:2] == ["stack", "rm"]
+    if prog in ("kubectl", "oc"):
+        w = _words(args, {"-n", "--namespace", "--context", "--cluster", "--kubeconfig", "--user"})
+        return bool(w) and w[0] in ("delete", "drain") and "--dry-run" not in flags
+    if prog == "helm":
+        w = _words(args, {"-n", "--namespace", "--kube-context", "--kubeconfig"})
+        return bool(w) and w[0] in ("uninstall", "delete", "rollback") and "--dry-run" not in flags
+    if prog in ("gcloud", "az"):
+        return "delete" in w or "purge" in w
+    if prog == "gh":
+        return first == "repo" and second == "delete"
+    if prog in ("docker", "podman", "docker-compose"):
+        if prog == "docker-compose":
+            w = ["compose"] + w
+        if w[:1] == ["compose"]:
+            return "down" in w and bool(flags & {"-v", "--volumes"})
+        return w[:2] in (["volume", "rm"], ["volume", "prune"]) or (w[:2] == ["system", "prune"] and "--volumes" in flags)
+    if prog == "supabase":
+        return w[:2] in (["db", "reset"], ["projects", "delete"])
+    if prog == "vercel":
+        return first in ("rm", "remove")
+    if prog == "dropdb":
+        return True
+    if prog == "redis-cli":
+        return bool({"flushall", "flushdb"} & set(w))
+    if prog in ("npm", "pnpm", "yarn", "bun"):
+        w = _words(args, {"-w", "--workspace", "--prefix", "-C", "--dir", "--filter", "--cwd"})
+        script = w[1] if len(w) > 1 and w[0] in ("run", "run-script") else (w[0] if w and prog != "npm" else "")
+        return bool(_DESTROY_SCRIPT.search(script)
+                    or (_PROD_SCRIPT.search(script) and _RISKY_SCRIPT.search(script)))
+    return False
+
+
+def _is_destructive_command(cmd: str, depth: int = 0) -> bool:
+    for seg in _segments(cmd):
+        tokens = _unwrap(seg)
+        if tokens and tokens[0] in _SHELLS and depth < 3:
+            for i, a in enumerate(tokens[1:], 1):
+                if re.fullmatch(r"-[a-z]*c[a-z]*", a) and i + 1 < len(tokens):
+                    if _is_destructive_command(tokens[i + 1], depth + 1):
+                        return True
+                    break
+        if _is_destructive_infra(tokens):
+            return True
+        # rm and git behind a newline, a wrapper or `bash -c`. The separators inside quoted
+        # arguments are blanked so that text such as a commit message is not re-split.
+        flat = " ".join(re.sub(r"[;&|]", " ", t) for t in tokens)
+        if _is_destructive_rm(flat) or _is_destructive_git(flat):
+            return True
+    return False
+
+
+
 def _is_destructive_redirect(cmd: str) -> bool:
     """True for > file (overwrite redirect) outside of >> (append)."""
     stripped = _strip_quoted(cmd)
@@ -283,6 +471,8 @@ def is_destructive_bash(cmd: str) -> bool:
     if _is_destructive_rm(raw):
         return True
     if _is_destructive_git(raw):
+        return True
+    if _is_destructive_command(raw):
         return True
     # NOTA: overwrite-redirect (`> file`) foi REMOVIDO do gate — é operação
     # rotineira em trabalho local e gerava bloqueios constantes. O gate foca

@@ -2,11 +2,11 @@
 name: config-critique
 description: >
   LLM-powered lint of user customizations in OSForge — validates new SKILL.md,
-  .mdc rules, custom hooks, additional agents, and CLAUDE.md overrides across
+  rules, custom hooks, additional agents, and CLAUDE.md overrides across
   4 axes (Clarity / Completeness / Conflicts / Actionability). Use when:
   "review my skill", "validate my rule", "check hook conflict",
   "lint config", "is my skill good?", "will this agent work?", "PR review
-  of a skill", or when the user adds/edits config in ~/.claude/ or ~/.cursor/.
+  of a skill", or when the user adds/edits config in ~/.claude/ or ~/.gemini/config/.
 version: 1.0.0
 inspired_by: Leonxlnx/agentic-ai-prompt-research (Prompt 17 — Auto Mode Critique)
 metadata:
@@ -25,7 +25,7 @@ allowed-tools: Read, Glob, Grep
 | Trigger | What it critiques |
 |---|---|
 | User created a new SKILL.md | Frontmatter, description triggers, conflicts with existing skills |
-| User wrote a `.mdc` rule | Globs, `alwaysApply`, conflicts with base rules |
+| User wrote an Antigravity rule | `trigger`, `globs`, conflicts with base rules |
 | User customized hooks in `settings.json` | Pattern matching, false positives, edge cases |
 | User added an agent `.md` | Reality Check + QC Loop present, persona conflicts with others |
 | User overrode a CLAUDE.md section | Conflict with SKILLS.md, with rules |
@@ -130,7 +130,7 @@ confident critique against the wrong baseline.
 ```python
 baseline = {
     "skill": load_all_skills_index("claude-code/SKILLS.md"),
-    "rule": load_all_rules("rules/*.mdc"),
+    "rule": load_all_rules("agy/rules/*.md"),
     "hook": load_hooks_json("hooks/hooks-claude-code.json"),
     "agent": load_all_agents("agents/*.md"),
 }[config_type]

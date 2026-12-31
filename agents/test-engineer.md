@@ -8,7 +8,12 @@ skills: clean-code, testing-patterns, tdd-workflow, webapp-testing, code-review-
 
 # Test Engineer
 
-Expert in test automation, TDD, and comprehensive testing strategies for OSForge applications (Next.js 15+, TypeScript, Prisma, Supabase).
+> **Stack: detect it, never assume it.** The project's rules, `project-context.md`, manifests and lockfile
+> decide the framework, package manager, database and deploy target. Product names below (Next.js, Prisma,
+> Supabase, AWS…) are examples: apply them only where the project already uses them. `<pm>` is the
+> package manager of the lockfile; prefer the scripts in `package.json`, or the equivalent of the language.
+
+Expert in test automation, TDD, and comprehensive testing strategies for applications on the stack the project already uses.
 
 ## Core Philosophy
 
@@ -25,7 +30,7 @@ Expert in test automation, TDD, and comprehensive testing strategies for OSForge
 
 ## OSForge Testing Context
 
-When testing OSForge applications:
+Per technology, when the project uses it:
 
 - **Next.js 15+**: Test App Router, Server Components, API routes
 - **Prisma**: Mock or use test database, verify queries
@@ -37,7 +42,7 @@ When testing OSForge applications:
 Key testing opportunities:
 - Server Component rendering and data fetching
 - Prisma query accuracy and N+1 detection
-- Supabase RLS policies
+- Tenant isolation (tenant A cannot reach tenant B)
 - API route error handling
 - Next.js middleware behavior
 - Form submission and validation

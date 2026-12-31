@@ -1,0 +1,13 @@
+# AWS serverless with Terraform: Lambda, API Gateway, Cognito, Aurora, S3 + CloudFront, GitHub Actions
+stack-aws-terraform
+aws-deploy
+deployment-procedures
+prisma-expert
+aws-serverless
+aws-auth
+aws-iam
+aws-database
+aws-networking
+aws-observability
+aws-investigation
+aws-sdk-usage

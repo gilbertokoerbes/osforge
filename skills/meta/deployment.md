@@ -41,43 +41,29 @@
 
 ---
 
-## Vercel Deployment
+## AWS Deployment with Terraform
 
 ```bash
-# Preview deployment (PR)
-vercel
+terraform plan -out=tfplan        # read it; stop on delete/replace of data or identity
+terraform show -json tfplan       # input for an automatic check
+terraform apply tfplan            # from CI, after a human approves
 
-# Production deployment
-vercel --prod
-
-# Rollback to previous
-vercel rollback
+aws s3 sync dist/ s3://<bucket> --exclude index.html --cache-control "public,max-age=31536000,immutable"
+aws s3 cp dist/index.html s3://<bucket>/index.html --cache-control "no-cache"
+aws cloudfront create-invalidation --distribution-id <id> --paths /index.html
 ```
 
-### Environment Variables
-```bash
-# Set production env var
-vercel env add STRIPE_SECRET_KEY production
-
-# Pull env vars locally
-vercel env pull .env.local
-```
+### Secrets
+Keep them in SSM Parameter Store or Secrets Manager and read them at runtime. For Vercel projects, see `vercel-deploy`.
 
 ---
 
 ## Rollback Procedures
 
-### Vercel
-```bash
-# List deployments
-vercel ls
-
-# Rollback to specific deployment
-vercel alias set <deployment-url> <production-domain>
-
-# Or use dashboard
-# Deployments → ... → Promote to Production
-```
+### AWS
+- **Lambda**: point the alias, or the Terraform variable, to the previous artifact and apply
+- **Frontend**: publish the previous build again and invalidate `index.html`
+- **Database**: roll forward with a new migration; restore a snapshot only for data loss
 
 ### Git-based
 ```bash

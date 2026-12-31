@@ -124,7 +124,8 @@ def resolve(cwd=None, db_cmd=None, env=None):
         return {"slug": forced, "status": (p or {}).get("status") or "unregistered", "how": "env"}
 
     root = git_root(cwd)
-    for p in projects:
+    # the deepest root wins, so a project registered inside another folder keeps its own memory
+    for p in sorted(projects, key=lambda p: -len(p.get("root_path") or "")):
         rp = (p.get("root_path") or "").rstrip("/")
         if rp and (cwd == rp or cwd.startswith(rp + os.sep) or (root and root == rp)):
             return {"slug": p["slug"], "status": p.get("status"), "how": "root_path"}

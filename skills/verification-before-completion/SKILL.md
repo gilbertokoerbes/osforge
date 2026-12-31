@@ -48,24 +48,27 @@ Treat as unverified: 'should work', 'probably', a previous run's result, partial
 
 ## Verification Commands Reference
 
+Use the project's own commands: look in `package.json` scripts, `Makefile`, CI config and the project rules. The
+samples are for a JavaScript project; `<pm>` is the package manager of its lockfile (`npm`, `pnpm`, `yarn`, `bun`).
+
 ```bash
 # TypeScript types
-bun tsc --noEmit
+tsc --noEmit
 
 # Lint
-bun run lint
+<pm> run lint
 
 # Unit + Integration tests
-bun run test
+<pm> run test
 
 # E2E tests
-bun run test:e2e
+<pm> run test:e2e
 
 # Full build
-bun run build
+<pm> run build
 
-# Prisma (after schema changes)
-bun prisma generate && bun tsc --noEmit
+# Prisma (only where used, after schema changes)
+prisma generate && tsc --noEmit
 ```
 
 ---
@@ -105,11 +108,11 @@ The script reads `.scripts/validate.config.json` if it exists:
 ```json
 {
   "commands": {
-    "types": "bun tsc --noEmit",
-    "lint": "bun run lint",
-    "tests": "bun run test",
-    "build": "bun run build",
-    "prisma": "bun prisma validate"
+    "types": "tsc --noEmit",
+    "lint": "<pm> run lint",
+    "tests": "<pm> run test",
+    "build": "<pm> run build",
+    "prisma": "prisma validate"
   },
   "quick": ["types", "lint"],
   "full": ["types", "lint", "tests", "build"],
@@ -132,9 +135,9 @@ The Orchestrator can invoke the script in the ROUTE step upon completing each ph
 
 ```
 ✅ Verified:
-- `bun run lint` → 0 errors, 0 warnings
-- `bun run test` → 14 tests passed, 0 failed
-- `bun tsc --noEmit` → exit 0
+- `<pm> run lint` → 0 errors, 0 warnings
+- `<pm> run test` → 14 tests passed, 0 failed
+- `tsc --noEmit` → exit 0
 
 The feature is complete and ready for review.
 ```

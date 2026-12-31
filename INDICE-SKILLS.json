@@ -170,6 +170,16 @@
     "skill_dir": "app-builder"
   },
   {
+    "name": "apple-design",
+    "description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, ",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/apple-design",
+    "skill_dir": "apple-design"
+  },
+  {
     "name": "architecture",
     "description": "Architectural decision framework with requirements analysis, trade-off evaluation, and documentation in ADRs. Use when: deciding between X and Y (monolith vs microservices, REST vs events), writing or reviewing an ADR, choosing architecture patterns for a new system, evaluating whether the proposed ",
     "category": "🤖 AI / ML / Agents",
@@ -341,7 +351,7 @@
   },
   {
     "name": "config-critique",
-    "description": "LLM-powered lint of user customizations in OSForge — validates new SKILL.md, .mdc rules, custom hooks, additional agents, and CLAUDE.md overrides across 4 axes (Clarity / Completeness / Conflicts / Actionability). Use when: \"review my skill\", \"validate my rule\", \"check hook conflict\", \"lint config\",",
+    "description": "LLM-powered lint of user customizations in OSForge — validates new SKILL.md, rules, custom hooks, additional agents, and CLAUDE.md overrides across 4 axes (Clarity / Completeness / Conflicts / Actionability). Use when: \"review my skill\", \"validate my rule\", \"check hook conflict\", \"lint config\", \"is ",
     "category": "🤖 AI / ML / Agents",
     "source": "skills",
     "source_emoji": "📦",
@@ -430,6 +440,16 @@
     "skill_dir": "core-web-vitals"
   },
   {
+    "name": "cross-review",
+    "description": "Independent, read-only review of the current changes by the other agent CLI: claude reviews agy's work, or agy reviews claude's. Use when: the user asks for a cross review or a second opinion from another model, or wants another model to check a branch before a PR. Keywords: ask agy/gemini/claude to",
+    "category": "🤖 AI / ML / Agents",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/cross-review",
+    "skill_dir": "cross-review"
+  },
+  {
     "name": "database-design",
     "description": "Database design principles: database and ORM choice, schema, indexes, optimization, and migrations. Use when: a slow query or N+1 in production, choosing between PostgreSQL, Neon, Turso, and SQLite, choosing between Drizzle, Prisma, and Kysely, modeling the schema and relationships of a new feature,",
     "category": "🔒 Security",
@@ -441,7 +461,7 @@
   },
   {
     "name": "deployment-procedures",
-    "description": "Safe production deployment workflows with backup, post-deploy verification, and rollback for Vercel, Railway, VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rolling, blue-green, and cana",
+    "description": "Safe production deployment workflows with backup, post-deploy verification, and rollback for AWS (Terraform, Lambda, S3+CloudFront), VPS+PM2, Docker, and Kubernetes. Use when: a deploy failed or broke production, a service went down after a release and needs a quick rollback, deciding between rollin",
     "category": "☁️ Infrastructure / DevOps",
     "source": "skills",
     "source_emoji": "📦",
@@ -1241,8 +1261,8 @@
   },
   {
     "name": "arch-builder",
-    "description": "Facilitation of architectural decisions with ADRs. Stack-aware — respects project-context.md and optimizes for Next.js/Prisma/Supabase. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technica",
-    "category": "⚛️ React / Frontend",
+    "description": "Facilitation of architectural decisions with ADRs. Stack-aware — follows the project's rules, project-context.md and existing stack. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technical d",
+    "category": "🗄️ Database / Backend",
     "source": "skills",
     "source_emoji": "📦",
     "source_url": "",
@@ -1560,6 +1580,26 @@
     "skill_dir": "smart-model-dispatch"
   },
   {
+    "name": "stack-aws-terraform",
+    "description": "Conventions for projects on AWS provisioned with Terraform - Lambda, API Gateway, Cognito, Aurora PostgreSQL, S3 and CloudFront, deployed by GitHub Actions with OIDC. Use in those projects when writing or reviewing .tf files, planning or running a deploy, changing a Lambda API, or hosting a frontend",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/stack-aws-terraform",
+    "skill_dir": "stack-aws-terraform"
+  },
+  {
+    "name": "stack-nextjs-supabase",
+    "description": "Conventions for projects on Next.js App Router with Prisma, Supabase, Bun, shadcn/ui and Vercel. Use in those projects when writing or reviewing Server Actions, Server Components, Prisma schemas, migrations or RLS policies. Not for other stacks (Vite, Express, Lambda, Aurora).",
+    "category": "⚛️ React / Frontend",
+    "source": "skills",
+    "source_emoji": "📦",
+    "source_url": "",
+    "local_path": "skills/stack-nextjs-supabase",
+    "skill_dir": "stack-nextjs-supabase"
+  },
+  {
     "name": "stitch-design-export",
     "description": "OSForge enhancement layer over stitch-design-taste. Generates DESIGN.md for Google Stitch from osforge.config.json tokens + Impeccable. Use when: generating this project's screens in Google Stitch, exporting the design system to a DESIGN.md, or preparing the design prompt before generating screens. ",
     "category": "📱 Mobile",
@@ -1701,8 +1741,8 @@
   },
   {
     "name": "using-git-worktrees",
-    "description": "Setup and use of git worktrees for parallel development. Use when: working on multiple features simultaneously, needing isolated branches for each parallel agent, testing a hotfix without interrupting feature development. Keywords: git worktree, worktrees, parallel development, multiple branches, is",
-    "category": "🧪 Testing",
+    "description": "Isolated workspace before feature work: detects existing isolation, prefers the harness's native worktree tool, falls back to git worktree. Use when: starting feature work that needs isolation from the current workspace, before executing an implementation plan, needing isolated branches for each par",
+    "category": "🔄 Workflow / Process",
     "source": "skills",
     "source_emoji": "📦",
     "source_url": "",

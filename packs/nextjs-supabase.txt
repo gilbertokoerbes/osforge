@@ -1,0 +1,7 @@
+# Next.js App Router, Prisma, Supabase, Bun, shadcn/ui, Vercel
+stack-nextjs-supabase
+nextjs-react-expert
+frontend-ui-system
+nextjs-supabase-auth
+prisma-expert
+bun-development

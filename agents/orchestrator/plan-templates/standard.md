@@ -58,12 +58,19 @@ Derivation rules:
 - **Artifact:** Consolidated review report
 - **Size:** Medium
 
+### Cross Review
+- **Objective:** The other agent CLI reviews the whole change, read-only
+- **Skill:** `skills/cross-review`
+- **Reviewer:** {agy → Google | claude → Anthropic}. Approving this plan authorizes sending it the project's files
+- **Artifact:** `Cross review:` line with the verdict, or the reason it was not done
+- **Size:** Small
+
 ### Checkpoints
 - After Phase 1: approve the spec
 - After Phase 2: approve the architecture decisions (if applicable)
 - After Phase 3: approve the decomposition into stories before implementing
 - After each story: code review
-- After the Final Phase: approve for merge/deploy
+- After the Cross Review: approve the fixes, then merge/deploy
 
 ### Notes
 - If the spec exceeds ~1600 tokens, consider splitting or reclassifying as COMPLEX

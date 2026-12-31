@@ -142,7 +142,7 @@ Triage: COMPLEX — novo sistema com Frontend + Backend + Auth
 
 1. INTAKE    → entender escopo, osforge-db resume / carregar project-context.md
 2. TRIAGE    → COMPLEX (novo sistema, múltiplos domínios)
-3. PLAN      → 5 fases: PRD → Arch → Stories → Impl → Review
+3. PLAN      → 6 fases: PRD → Arch → Stories → Impl → Review → Cross review
                → Canvas: http://localhost:4242/?a=<slug>  +  resumo terminal
 4. ROUTE:
    Fase 1: prd-builder         → REQUIREMENTS.md
@@ -156,6 +156,7 @@ Triage: COMPLEX — novo sistema com Frontend + Backend + Auth
               Wave 3 →  Checkout UI (depende das APIs)
             Cada worker: delegation-brief.md completo
    Fase 5: code-reviewer + adversarial-review + ui-audit
+   Fase 6: cross-review pelo outro CLI (aprovar o plano autoriza o envio; se não ocorrer, registra o motivo)
 5. TRACK     → osforge-db set-phase / add-task / add-decision / set-resume
                fallback: .osforge/status.yaml + STATE.md atualizados
 ```
@@ -175,7 +176,7 @@ Triage: COMPLEX — novo sistema com Frontend + Backend + Auth
 | Iterar sobre skill | `autorefine-skill` |
 | Validação do projeto | `python3 .scripts/validate.py --quick` |
 | Design system spec | `ui-design-intelligence` |
-| Routing automático | `rules/intelligent-routing.mdc` (always-on) |
+| Routing automático | `claude-code/CLAUDE.md` §Agent selection; `agy/rules/AGENTS.md` |
 | Multi-projeto (sede/satélite) | `USAGE.md §10` |
 
 ---

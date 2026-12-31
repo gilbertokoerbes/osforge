@@ -54,6 +54,7 @@ check "osforge_brain imports stdlib-only, nothing heavy loaded" 'python3 -S -c "
 check "osforge-db help still works stdlib-only" 'sdb 2>/dev/null | grep -q "recall"'
 
 section "A2. Journal + degraded remember (no venv)"
+for p in shop api; do OSFORGE_BRAIN=off sdb upsert-project $p "teste" >/dev/null 2>&1; done
 OUT="$(sdb remember 'Paginação por cursor na listagem de produtos: 24 itens por página.' --kind=decision --project=shop --tags=data,api 2>&1)"; RC=$?
 check "remember without venv → exit 0" '[ $RC -eq 0 ]'
 check "remember without venv → says brain degraded, journal only" 'grep -q "brain degraded" <<<"$OUT" && grep -qi "journal" <<<"$OUT"'
@@ -61,9 +62,9 @@ check "journal holds the record with the full payload" 'python3 -c "import json,
 sdb remember 'Técnica: reproduzir o bug com um teste antes de corrigir.' --kind=technique --global >/dev/null 2>&1
 sdb remember 'Methodology: grill the plan one question at a time.' --kind=methodology --project=api >/dev/null 2>&1
 check "--global stores project null" 'python3 -c "import json,sys; rs=[json.loads(l) for l in open(sys.argv[1])]; assert [r for r in rs if r[\"kind\"]==\"technique\"][0][\"project\"] is None" "$JOURNAL"'
-sdb remember 'x' --kind=opinion >/dev/null 2>&1; RC=$?
+sdb remember 'x' --kind=opinion --global >/dev/null 2>&1; RC=$?
 check "unknown --kind → exit ≠ 0, nothing journaled" '[ $RC -ne 0 ] && [ "$(jlines)" = 3 ]'
-sdb remember 'sem kind' >/dev/null 2>&1; RC=$?
+sdb remember 'sem kind' --global >/dev/null 2>&1; RC=$?
 check "missing --kind → exit ≠ 0" '[ $RC -ne 0 ] && [ "$(jlines)" = 3 ]'
 
 section "A3. Scrub before the journal"
@@ -72,17 +73,17 @@ sdb remember "chave do provider: $SECRET usada no staging" --kind=knowledge --pr
 check "secret never reaches the journal" '! grep -q "$SECRET" "$JOURNAL" && grep -q "redacted:key" "$JOURNAL"'
 
 section "A4. Lexical fallback recall (no venv)"
-R="$(sdb --json recall 'paginacao da listagem' 2>/dev/null)"
+R="$(sdb --json recall --all-projects 'paginacao da listagem' 2>/dev/null)"
 check "accent-insensitive lexical recall finds the decision first" '[ "$(jq_ "d[0][\"content\"][:9]" <<<"$R")" = "Paginação" ]'
 check "JSON row: id, kind, project, tags, created_at, score, content" 'jq_ "all(all(k in r for k in (\"id\",\"kind\",\"project\",\"tags\",\"created_at\",\"score\",\"content\")) for r in d) and len(d)>0" <<<"$R" | grep -q True'
 check "JSON marks degraded with the reason" '[ "$(jq_ "d[0][\"degraded\"]" <<<"$R")" != "None" ] && jq_ "d[0][\"degraded\"]" <<<"$R" | grep -qi "venv"'
-OUT="$(sdb recall 'paginacao da listagem' 2>/dev/null)"
+OUT="$(sdb recall --all-projects 'paginacao da listagem' 2>/dev/null)"
 check "text output carries the degraded note" 'grep -q "note: brain degraded (.*) — lexical fallback" <<<"$OUT"'
-R="$(sdb --json recall 'teste bug grill plan paginacao' --kind=technique 2>/dev/null)"
+R="$(sdb --json recall --all-projects 'teste bug grill plan paginacao' --kind=technique 2>/dev/null)"
 check "lexical --kind filter" '[ "$(jq_ "sorted({r[\"kind\"] for r in d})" <<<"$R")" = "[${Q}technique${Q}]" ]'
 R="$(sdb --json recall 'teste bug grill plan paginacao' --project=api 2>/dev/null)"
 check "lexical --project filter" '[ "$(jq_ "sorted({r[\"project\"] for r in d})" <<<"$R")" = "[${Q}api${Q}]" ]'
-sdb --json recall 'cache' --since=10/2026 >/dev/null 2>&1; RC=$?
+sdb --json recall --all-projects 'cache' --since=10/2026 >/dev/null 2>&1; RC=$?
 check "invalid --since → exit ≠ 0" '[ $RC -ne 0 ]'
 
 section "A5. Migrate (stdlib: journal only), idempotent, dates preserved"
@@ -100,16 +101,16 @@ check "migrate (no venv) → exit 0, 3 decisions journaled" '[ $RC -eq 0 ] && [ 
 check "migrate keeps created_at, project, tags=[category], source migrate:sqlite#<id>" 'python3 -c "import json,sys; rs=[json.loads(l) for l in open(sys.argv[1])]; r=[x for x in rs if x.get(\"source\")==\"migrate:sqlite#$D1\"][0]; assert r[\"created_at\"]==\"2026-09-15T11:20:00Z\" and r[\"project\"]==\"shop\" and r[\"tags\"]==[\"data\"] and r[\"kind\"]==\"decision\"" "$JOURNAL"'
 sdb brain migrate >/dev/null 2>&1
 check "second migrate adds nothing (idempotent)" '[ "$(jlines)" = $((B0+3)) ]'
-R="$(sdb --json recall 'cache catálogo catalog Redis' --since=2026-10-01 2>/dev/null)"
+R="$(sdb --json recall --all-projects 'cache catálogo catalog Redis' --since=2026-10-01 2>/dev/null)"
 check "lexical --since → only the October decision" '[ "$(jq_ "[r[\"source\"] for r in d]" <<<"$R")" = "[${Q}migrate:sqlite#$D2${Q}]" ]'
-R="$(sdb --json recall 'cache catálogo catalog Redis' --until=2026-09-30 2>/dev/null)"
+R="$(sdb --json recall --all-projects 'cache catálogo catalog Redis' --until=2026-09-30 2>/dev/null)"
 check "lexical --until inclusive → only September" '[ "$(jq_ "[r[\"source\"] for r in d]" <<<"$R")" = "[${Q}migrate:sqlite#$D1${Q}]" ]'
 
 section "A6. Forget"
-FID="$(jq_ "d[0][\"id\"]" <<<"$(sdb --json recall 'grill plan question' 2>/dev/null)")"
+FID="$(jq_ "d[0][\"id\"]" <<<"$(sdb --json recall --all-projects 'grill plan question' 2>/dev/null)")"
 sdb forget "${FID:0:8}" >/dev/null 2>&1; RC=$?
 check "forget <id-prefix> → exit 0, tombstone appended" '[ $RC -eq 0 ] && tail -n1 "$JOURNAL" | grep -q "\"op\": *\"forget\""'
-R="$(sdb --json recall 'grill plan question' 2>/dev/null)"
+R="$(sdb --json recall --all-projects 'grill plan question' 2>/dev/null)"
 check "forgotten memory no longer recalled" '! grep -q "$FID" <<<"$R"'
 sdb forget 00000000-dead-beef >/dev/null 2>&1; RC=$?
 check "forget unknown id → exit ≠ 0" '[ $RC -ne 0 ]'
@@ -136,7 +137,7 @@ check "migrate later picks the missed decision up" 'grep -q "\"migrate:sqlite#$N
 
 section "A8. Unwritable journal"
 mv "$JOURNAL" "$WORK/journal.bak"; mkdir -p "$JOURNAL"
-sdb remember 'não pode gravar' --kind=knowledge >/dev/null 2>&1; RC=$?
+sdb remember 'não pode gravar' --kind=knowledge --global >/dev/null 2>&1; RC=$?
 check "journal not writable → remember fails (exit ≠ 0)" '[ $RC -ne 0 ]'
 rmdir "$JOURNAL"; mv "$WORK/journal.bak" "$JOURNAL"
 
@@ -173,6 +174,7 @@ db(){ python3 "$ODB" "$@"; }                             # re-execs into $OSFORG
 status(){ db --json brain status 2>/dev/null | jq_ "$1"; }
 
 section "B1. remember → journal + index"
+for p in shop api; do OSFORGE_BRAIN=off db upsert-project $p "teste" >/dev/null 2>&1; done
 OUT="$(db --json remember 'Paginação por cursor na listagem de produtos: 24 itens por página.' --kind=decision --project=shop --tags=data 2>/dev/null)"; RC=$?
 P1="$(jq_ "d[\"id\"]" <<<"$OUT")"
 check "remember (fake embedder) → exit 0, indexed, not degraded" '[ $RC -eq 0 ] && [ "$(jq_ "(d[\"indexed\"], d[\"degraded\"])" <<<"$OUT")" = "(True, None)" ]'
@@ -186,7 +188,7 @@ check "6 remembered → 6 points" '[ "$(status "d[\"points\"]")" = 6 ]'
 
 section "B2. Journal before upsert"
 mv "$JOURNAL" "$WORK/journal.bak"; mkdir -p "$JOURNAL"
-db remember 'nunca indexado' --kind=knowledge >/dev/null 2>&1; RC=$?
+db remember 'nunca indexado' --kind=knowledge --global >/dev/null 2>&1; RC=$?
 rmdir "$JOURNAL"; mv "$WORK/journal.bak" "$JOURNAL"
 check "journal not writable → exit ≠ 0 and nothing indexed" '[ $RC -ne 0 ] && [ "$(status "d[\"points\"]")" = 6 ]'
 OUT="$(OSFORGE_BRAIN_STORE=server db remember 'Memória gravada com o store fora do ar.' --kind=knowledge --project=shop 2>&1)"; RC=$?
@@ -194,19 +196,19 @@ check "store down → exit 0, journaled, note says degraded" '[ $RC -eq 0 ] && g
 check "store down → the point is not in the local store (journal ahead)" '[ "$(status "(d[\"journal_live\"], d[\"points\"])")" = "(7, 6)" ]'
 SECRET="ghp_$(printf 'b%.0s' $(seq 1 36))"
 db remember "token de deploy $SECRET no CI" --kind=knowledge --project=shop >/dev/null 2>&1
-check "scrub with the store on: secret neither in the journal nor recalled" '! grep -q "$SECRET" "$JOURNAL" && ! db --json recall "token deploy CI" 2>/dev/null | grep -q "$SECRET"'
+check "scrub with the store on: secret neither in the journal nor recalled" '! grep -q "$SECRET" "$JOURNAL" && ! db --json recall --all-projects "token deploy CI" 2>/dev/null | grep -q "$SECRET"'
 
 section "B3. Recall round trip"
-R="$(db --json recall 'quantos itens por página na listagem de produtos?' 2>/dev/null)"
+R="$(db --json recall --all-projects 'quantos itens por página na listagem de produtos?' 2>/dev/null)"
 check "dense recall: the pagination memory first" '[ "$(jq_ "d[0][\"id\"]" <<<"$R")" = "$P1" ]'
 check "dense recall: mode=dense, degraded=null, numeric score" '[ "$(jq_ "(d[0][\"mode\"], d[0][\"degraded\"], isinstance(d[0][\"score\"], float))" <<<"$R")" = "(${Q}dense${Q}, None, True)" ]'
-R="$(db --json recall 'listagem produtos página' --mode=keyword 2>/dev/null)"
+R="$(db --json recall --all-projects 'listagem produtos página' --mode=keyword 2>/dev/null)"
 check "--mode=keyword: bm25 sparse finds it, mode=keyword" '[ "$(jq_ "(d[0][\"id\"], d[0][\"mode\"])" <<<"$R")" = "(${Q}$P1${Q}, ${Q}keyword${Q})" ]'
-R="$(OSFORGE_BRAIN_MIN_SCORE=1.01 db --json recall 'listagem produtos página' 2>/dev/null)"
+R="$(OSFORGE_BRAIN_MIN_SCORE=1.01 db --json recall --all-projects 'listagem produtos página' 2>/dev/null)"
 check "dense below threshold → keyword fallback, not degraded" '[ "$(jq_ "(d[0][\"id\"], d[0][\"mode\"], d[0][\"degraded\"])" <<<"$R")" = "(${Q}$P1${Q}, ${Q}keyword${Q}, None)" ]'
-OUT="$(db recall 'quantos itens por página?' 2>/dev/null)"
+OUT="$(db recall --all-projects 'quantos itens por página?' 2>/dev/null)"
 check "text output: short id, kind, project; no degraded note" 'grep -q "#${P1:0:8} \[decision\] shop" <<<"$OUT" && ! grep -q "degraded" <<<"$OUT"'
-R="$(db --json recall 'listagem' --top=2 2>/dev/null)"
+R="$(db --json recall --all-projects 'listagem' --top=2 2>/dev/null)"
 check "--top=2 → at most 2 rows" '[ "$(jq_ "len(d)" <<<"$R")" -le 2 ]'
 
 section "B4. Filters inside the query / prefetch"
@@ -214,7 +216,7 @@ QRY='Postgres teste plan página falha organização'
 for m in dense keyword hybrid; do
   R="$(db --json recall "$QRY" --mode=$m --project=api --top=10 2>/dev/null)"
   check "--mode=$m --project=api → only api rows" '[ "$(jq_ "sorted({r[\"project\"] for r in d})" <<<"$R")" = "[${Q}api${Q}]" ]'
-  R="$(db --json recall "$QRY" --mode=$m --kind=technique --top=10 2>/dev/null)"
+  R="$(db --json recall --all-projects "$QRY" --mode=$m --kind=technique --top=10 2>/dev/null)"
   check "--mode=$m --kind=technique → only the technique" '[ "$(jq_ "[r[\"kind\"] for r in d]" <<<"$R")" = "[${Q}technique${Q}]" ]'
 done
 R="$(db --json recall "$QRY" --global --top=10 2>/dev/null)"
@@ -225,6 +227,8 @@ OSFORGE_BRAIN=off db add-decision shop 'Cache do catálogo no Redis com TTL de 1
 OSFORGE_BRAIN=off db add-decision shop 'Catalog cache moved from Redis to the Next.js data cache.' --category=data >/dev/null 2>&1; D2="$(sql 'select max(id) from decisions')"; pin "2026-10-06 08:45:00" "$D2"
 srcs(){ jq_ "sorted(r[\"source\"] for r in d)"; }
 
+check "the current project brings its own rows and the global ones" '[ "$(OSFORGE_PROJECT=api db --json recall "$QRY bug" --mode=keyword --top=10 2>/dev/null | jq_ "sorted({str(r[\"project\"]) for r in d})")" = "[${Q}None${Q}, ${Q}api${Q}]" ]'
+
 section "B5. Migrate into the store"
 PT0="$(status "d[\"points\"]")"
 OUT="$(db brain migrate 2>&1)"; RC=$?
@@ -232,40 +236,40 @@ check "migrate → exit 0, 2 decisions indexed" '[ $RC -eq 0 ] && [ "$(status "d
 JL="$(jlines)"; db brain migrate >/dev/null 2>&1
 check "second migrate: no new journal line, no new point" '[ "$(jlines)" = "$JL" ] && [ "$(status "d[\"points\"]")" = $((PT0+2)) ]'
 for m in dense keyword hybrid; do
-  R="$(db --json recall 'cache catálogo catalog Redis' --mode=$m --since=2026-10-01 --top=10 2>/dev/null)"
+  R="$(db --json recall --all-projects 'cache catálogo catalog Redis' --mode=$m --since=2026-10-01 --top=10 2>/dev/null)"
   check "--mode=$m --since=2026-10-01 → only the October decision" '[ "$(srcs <<<"$R")" = "[${Q}migrate:sqlite#$D2${Q}]" ]'
-  R="$(db --json recall 'cache catálogo catalog Redis' --mode=$m --since=2026-09-15 --until=2026-09-15 --top=10 2>/dev/null)"
+  R="$(db --json recall --all-projects 'cache catálogo catalog Redis' --mode=$m --since=2026-09-15 --until=2026-09-15 --top=10 2>/dev/null)"
   check "--mode=$m --since=--until=2026-09-15 → that day's decision" '[ "$(srcs <<<"$R")" = "[${Q}migrate:sqlite#$D1${Q}]" ]'
 done
 
 section "B6. add-decision with the brain on"
 OUT="$(db add-decision shop 'Webhooks do gateway com retry exponencial e fila de mensagens mortas.' --category=arch 2>&1)"; RC=$?
 N="$(sql 'select max(id) from decisions')"
-R="$(db --json recall 'webhook retry fila mensagens mortas' 2>/dev/null)"
+R="$(db --json recall --all-projects 'webhook retry fila mensagens mortas' 2>/dev/null)"
 check "add-decision → exit 0, recalled as kind=decision source add-decision:<id>" '[ $RC -eq 0 ] && [ "$(jq_ "(d[0][\"kind\"], d[0][\"source\"], d[0][\"project\"], d[0][\"tags\"])" <<<"$R")" = "(${Q}decision${Q}, ${Q}add-decision:$N${Q}, ${Q}shop${Q}, [${Q}arch${Q}])" ]'
 
 section "B7. Forget"
-FID="$(jq_ "d[0][\"id\"]" <<<"$(db --json recall 'grill the plan one question' 2>/dev/null)")"
+FID="$(jq_ "d[0][\"id\"]" <<<"$(db --json recall --all-projects 'grill the plan one question' 2>/dev/null)")"
 PT="$(status "d[\"points\"]")"
 db forget "$FID" >/dev/null 2>&1; RC=$?
 check "forget → exit 0, point deleted" '[ $RC -eq 0 ] && [ "$(status "d[\"points\"]")" = $((PT-1)) ]'
-check "forgotten id never recalled (dense or keyword)" '! db --json recall "grill the plan one question" --top=20 2>/dev/null | grep -q "$FID" && ! db --json recall "grill plan question" --mode=keyword --top=20 2>/dev/null | grep -q "$FID"'
+check "forgotten id never recalled (dense or keyword)" '! db --json recall --all-projects "grill the plan one question" --top=20 2>/dev/null | grep -q "$FID" && ! db --json recall --all-projects "grill plan question" --mode=keyword --top=20 2>/dev/null | grep -q "$FID"'
 
 section "B8. Rebuild from the journal"
 LIVE="$(status "d[\"journal_live\"]")"
 rm -rf "$OSFORGE_BRAIN_PATH"
 OUT="$(db brain rebuild 2>&1)"; RC=$?
 check "rebuild → exit 0, points = live journal records (incl. the one journaled while down)" '[ $RC -eq 0 ] && [ "$(status "(d[\"points\"], d[\"journal_live\"])")" = "($LIVE, $LIVE)" ]'
-check "rebuild never resurrects a forgotten memory" '! db --json recall "grill the plan one question" --top=20 2>/dev/null | grep -q "$FID"'
-R="$(db --json recall 'quantos itens por página na listagem de produtos?' 2>/dev/null)"
+check "rebuild never resurrects a forgotten memory" '! db --json recall --all-projects "grill the plan one question" --top=20 2>/dev/null | grep -q "$FID"'
+R="$(db --json recall --all-projects 'quantos itens por página na listagem de produtos?' 2>/dev/null)"
 check "recall after rebuild still finds the pagination memory first" '[ "$(jq_ "d[0][\"id\"]" <<<"$R")" = "$P1" ]'
 
 section "B9. Degraded: store or embedder unavailable"
-R="$(OSFORGE_BRAIN_STORE=server db --json recall 'listagem produtos página' 2>/dev/null)"; RC=$?
+R="$(OSFORGE_BRAIN_STORE=server db --json recall --all-projects 'listagem produtos página' 2>/dev/null)"; RC=$?
 check "server down → exit 0, lexical rows with degraded reason" '[ $RC -eq 0 ] && [ "$(jq_ "(d[0][\"id\"], d[0][\"mode\"], bool(d[0][\"degraded\"]))" <<<"$R")" = "(${Q}$P1${Q}, ${Q}lexical${Q}, True)" ]'
-OUT="$(OSFORGE_BRAIN_STORE=server db recall 'listagem produtos página' 2>/dev/null)"
+OUT="$(OSFORGE_BRAIN_STORE=server db recall --all-projects 'listagem produtos página' 2>/dev/null)"
 check "server down → text note 'brain degraded (…) — lexical fallback'" 'grep -q "note: brain degraded (.*) — lexical fallback" <<<"$OUT"'
-R="$(OSFORGE_BRAIN_EMBED=gemma OSFORGE_BRAIN_MODELS="$WORK/no-models" db --json recall 'listagem produtos página' 2>/dev/null)"
+R="$(OSFORGE_BRAIN_EMBED=gemma OSFORGE_BRAIN_MODELS="$WORK/no-models" db --json recall --all-projects 'listagem produtos página' 2>/dev/null)"
 check "embedder unavailable (no model) → lexical fallback, degraded" '[ "$(jq_ "(d[0][\"mode\"], bool(d[0][\"degraded\"]))" <<<"$R")" = "(${Q}lexical${Q}, True)" ]'
 check "health with venv + local store + nothing pending → silent" '[ -z "$(db brain health 2>/dev/null)" ]'
 

@@ -2,7 +2,7 @@
 # tests/test-installers.sh — os dois helpers que rodam na MÁQUINA do usuário.
 #
 # `install-skill` e `install-mcp` são deployados em ~/.local/bin e são a metade
-# sob demanda do Model A: só 47 skills ficam globais, o resto é puxado por projeto
+# sob demanda do Model A: só 46 skills ficam globais, o resto é puxado por projeto
 # com `install-skill`. Mesmo assim os dois não tinham UM teste — e um `mapfile`
 # (bash 4+) deixou o `install-skill` quebrado no /bin/bash 3.2 do macOS sem que
 # `bash -n`, o CI ou o preflight percebessem: `bash -n` só faz o parse.
@@ -47,6 +47,47 @@ PY
 )"
 [ -n "$PICK" ] || { echo "não achei uma skill não-core para testar"; exit 1; }
 echo "skill de teste: $PICK"
+
+section "install-skill: pacotes de stack"
+P0="$WORK/pack"; mkdir -p "$P0"
+OUT="$(cd "$P0" && "$SKILL" --agy --pack nextjs-supabase 2>&1)"; RC=$?
+WANT="$(grep -cvE '^(#|$)' "$REPO/packs/nextjs-supabase.txt")"
+check "--pack instala todas as skills do pacote" '[ $RC -eq 0 ] && [ "$(ls "$P0/.agents/skills" | wc -l | tr -d " ")" = "$WANT" ] && [ -f "$P0/.agents/skills/stack-nextjs-supabase/references/patterns.md" ]'
+OUT="$("$SKILL" --packs 2>&1)"
+check "--packs lista os pacotes" 'grep -q "nextjs-supabase" <<<"$OUT"'
+RC=0; OUT="$(cd "$P0" && "$SKILL" --pack ../packs/x 2>&1)" || RC=$?
+check "pacote inválido falha com explicação" '[ $RC -ne 0 ] && grep -q "não encontrado" <<<"$OUT"'
+
+section "install-skill: skills externas"
+UP="$WORK/up"; mkdir -p "$UP/k/ext-a/references" "$UP/k/ext-b" "$UP/k/ext-link"; echo "texto da licença" > "$UP/LICENSE"
+printf -- '---\nname: ext-a\n---\nv1\n' > "$UP/k/ext-a/SKILL.md"; echo r > "$UP/k/ext-a/references/r.md"
+echo b > "$UP/k/ext-b/SKILL.md"; echo l > "$UP/k/ext-link/SKILL.md"; ln -s /etc/hosts "$UP/k/ext-link/h"
+( cd "$UP" && git init -q && git config uploadpack.allowFilter true && git config uploadpack.allowAnySHA1InWant true && git add -A &&
+  git -c user.name=t -c user.email=t@example.invalid commit -qm 1 )
+S1="$(git -C "$UP" rev-parse HEAD)"
+FR="$WORK/fake-repo"; mkdir -p "$FR/packs" "$FR/skills/local-x"; echo x > "$FR/skills/local-x/SKILL.md"
+echo '[{"name":"local-x","description":"d","local_path":"skills/local-x"}]' > "$FR/INDICE-SKILLS.json"
+rows(){ : > "$FR/packs/external-skills.tsv"; for s in ext-a ext-b ext-link; do printf '%s\tfile://%s\t%s\tk/%s\tMIT\n' "$s" "$UP" "$1" "$s" >> "$FR/packs/external-skills.tsv"; done; }
+rows "$S1"; printf '# p\nlocal-x\next-a\next-b\n' > "$FR/packs/mix.txt"
+XI(){ ( cd "$PX" && OSFORGE_REPO="$FR" "$SKILL" "$@" 2>&1 ); }
+PX="$WORK/ext"; mkdir -p "$PX"
+OUT="$(XI --list ext)"
+check "--list mostra as externas sem baixar" 'grep -q "ext-a.*externa" <<<"$OUT" && [ ! -d "$HOME/.osforge/external" ] && [ ! -d "$PX/.claude" ]'
+OUT="$(XI --agy --pack mix)"; RC=$?; T="$PX/.agents/skills"
+check "um pacote mistura skills locais e externas" '[ $RC -eq 0 ] && [ -f "$T/local-x/SKILL.md" ] && [ -f "$T/ext-a/references/r.md" ] && [ -f "$T/ext-b/SKILL.md" ]'
+check "a externa leva licença e origem" 'grep -q licença "$T/ext-a/LICENSE" && grep -q "commit: $S1" "$T/ext-a/.osforge-source"'
+echo local > "$T/ext-a/sobra"; echo v2 >> "$UP/k/ext-a/SKILL.md"; git -C "$UP" add -A; git -C "$UP" -c user.name=t -c user.email=t@example.invalid commit -qm 2
+XI --agy ext-a >/dev/null
+check "um commit novo na origem não muda o que é instalado" '! grep -q v2 "$T/ext-a/SKILL.md"'
+rows "$(git -C "$UP" rev-parse HEAD)"; XI --agy ext-a local-x >/dev/null
+check "trocar o commit no catálogo atualiza a skill" 'grep -q v2 "$T/ext-a/SKILL.md" && [ ! -e "$T/ext-a/sobra" ]'
+check "reinstalar uma local não cria pasta aninhada" '[ ! -e "$T/local-x/local-x" ]'
+OUT="$(XI --agy ext-link)"; RC=$?
+check "skill com link simbólico é recusada" '[ $RC -ne 0 ] && [ ! -e "$T/ext-link" ]'
+mkdir -p "$PX/.claude/skills/ext-b"; echo meu > "$PX/.claude/skills/ext-b/SKILL.md"; OUT="$(XI ext-b)"; RC=$?
+check "não sobrescreve uma skill sua de mesmo nome" '[ $RC -ne 0 ] && grep -q meu "$PX/.claude/skills/ext-b/SKILL.md"'
+rows 0000000000000000000000000000000000000000; OUT="$(XI --agy ext-b)"; RC=$?
+check "falha no download é erro e mantém a versão instalada" '[ $RC -ne 0 ] && grep -q "não consegui baixar" <<<"$OUT" && [ -f "$T/ext-b/SKILL.md" ]'
 
 section "install-skill: busca e instalação"
 OUT="$(cd "$WORK" && "$SKILL" --list "$PICK" 2>&1)"; RC=$?

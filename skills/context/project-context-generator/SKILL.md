@@ -32,7 +32,7 @@ is the source of truth that all skills and agents must respect.
 - `.env.example` — expected environment variables (NEVER the real .env)
 - `tailwind.config.ts` — customizations, plugins, design tokens
 - `.eslintrc` / `biome.json` / `eslint.config.mjs` — lint rules
-- `vercel.json` — deploy configuration
+- `*.tf`, `serverless.yml`, `.github/workflows/`, `vercel.json` — infrastructure and deploy configuration
 - `supabase/config.toml` — local Supabase configuration
 
 **Code patterns (sample ~5 files of each type):**
@@ -89,7 +89,7 @@ could get wrong without explicit guidance._
 - {technology}: {exact version}
 - {technology}: {exact version}
 - Runtime: {node/bun} {version}
-- Deploy: {Vercel/other}
+- Deploy: {AWS + Terraform/other}
 
 ## Project Structure
 - {folder organization pattern}

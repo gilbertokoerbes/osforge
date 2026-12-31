@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-# test-scan-secrets.sh — trava o hook scan-secrets nos DOIS formatos de payload
+# test-scan-secrets.sh — trava o hook scan-secrets no formato de payload do Claude Code
 # =============================================================================
 #
-# Antes do B-002 o hook lia `command` na raiz do JSON (formato Cursor). No
+# Antes do B-002 o hook lia `command` na raiz do JSON. No
 # Claude Code o comando vem em `tool_input.command`, então o hook respondia
 # "allow" para tudo (auditoria 2026-09-18, E-A01). Este teste roda o hook de
 # ponta a ponta, offline, com um repositório git temporário e segredos falsos.
@@ -43,19 +43,12 @@ def run(payload, env=None):
 
 def cc(cmd):  # Claude Code shape
     return run({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": REPO})
-def cursor(cmd):
-    return run({"command": cmd, "workspace_roots": [REPO]})
 def verdict_cc(res):
     rc, js = res
     if rc != 0: return f"exit{rc}"
     if js is None: return "allow"
     if js == "INVALID": return "invalid-json"
     return (js.get("hookSpecificOutput") or {}).get("permissionDecision", "allow")
-def verdict_cursor(res):
-    rc, js = res
-    if rc != 0: return f"exit{rc}"
-    if not isinstance(js, dict): return "invalid"
-    return js.get("permission")
 
 def stage(name, content):
     with open(os.path.join(REPO, name), "w") as f: f.write(content)
@@ -68,16 +61,14 @@ for cmd in ["rm -rf ~", "rm -rf /", "rm -fr $HOME", "rm -r -f ../", 'rm -rf "$HO
     check(f"CC deny: {cmd}", verdict_cc(cc(cmd)), "deny")
 for cmd in ["rm -rf build/", "rm -rf ./node_modules", "ls -la ~", "echo rm -rf /", "rm -f /tmp/x.log"]:
     check(f"CC allow: {cmd}", verdict_cc(cc(cmd)), "allow")
-print("\n[2] rm -rf de raiz — Cursor")
-check("Cursor deny rm -rf ~", verdict_cursor(cursor("rm -rf ~")), "deny")
-check("Cursor allow ls", verdict_cursor(cursor("ls")), "allow")
+print("\n[2] payload plano não é do Claude Code: sem comando, sem veredito")
+check("comando na raiz do JSON → allow", run({"command": "rm -rf ~"}), (0, None))
 
 print("\n[3] secrets no diff staged")
 check("commit sem staged → allow", verdict_cc(cc("git commit -m x")), "allow")
 stage("cfg.py", "API_KEY = 'sk-ant-api03-" + "A" * 40 + "'\n")
 check("CC: sk-… staged bloqueia commit", verdict_cc(cc("git commit -m x")), "deny")
 check("CC: bloqueio cita o arquivo", "cfg.py" in json.dumps(cc("git commit -m x")[1]), True)
-check("Cursor: mesmo caso bloqueia", verdict_cursor(cursor("git commit -m x")), "deny")
 check("CC: push também é checado", verdict_cc(cc("git push origin main")), "deny")
 check("CC: comando não-git com secret staged passa", verdict_cc(cc("npm test")), "allow")
 unstage_all()
@@ -105,7 +96,6 @@ unstage_all()
 
 print("\n[4] contratos e falha aberta")
 check("CC allow = stdout vazio", cc("ls")[1], None)
-check("Cursor allow = JSON permission allow", cursor("ls")[1], {"continue": True, "permission": "allow"})
 check("JSON inválido → allow, exit 0", run(None)[0], 0)
 check("payload sem comando → allow", verdict_cc(run({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {}})), "allow")
 check("kill-switch OSFORGE_SCAN_SECRETS=off", verdict_cc(run({"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rm -rf ~"}}, {"OSFORGE_SCAN_SECRETS":"off"})), "allow")

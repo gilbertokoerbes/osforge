@@ -19,7 +19,7 @@ Você: "O endpoint /api/auth/login está retornando 500 após o deploy de hoje"
 
 → debugger executa os 10 steps:
    1. Reproduz o erro localmente
-   2. Lê os logs da Vercel
+   2. Lê os logs no CloudWatch
    3. Isola o stack trace
    4. Identifica root cause (env var NEXTAUTH_SECRET ausente no ambiente)
    5. Propõe fix + verifica via verification-before-completion
@@ -318,7 +318,7 @@ Ela gera textos muito genéricos, sem o tom técnico que preciso."
 ## Exemplo 10 — Validação pré-deploy com checklist completo
 
 **Cenário:** Feature de billing completa, pronta para ir para produção.
-Verificar tudo antes do deploy na Vercel.
+Verificar tudo antes do deploy na AWS.
 
 ```
 Você: "Feature de billing finalizada. Quero verificar tudo antes do deploy."
@@ -345,7 +345,7 @@ Você: "Feature de billing finalizada. Quero verificar tudo antes do deploy."
 
 → quality/readiness-gate:
    [GO] — todos os ACs verificados, zero issues críticos abertos
-   Pronto para: git tag v1.2.0 && vercel --prod
+   Pronto para: git tag v1.2.0 → terraform plan → aprovação → apply pelo CI
 
 → git-commit-helper:
    Gera CHANGELOG.md da v1.2.0 com todos os commits do billing
@@ -353,7 +353,7 @@ Você: "Feature de billing finalizada. Quero verificar tudo antes do deploy."
 
 **Skills ativadas:** `verification-before-completion` → `validate.py` →
 `security-auditor` → `quality/readiness-gate` → `git-commit-helper` →
-`vercel-deploy`
+`stack-aws-terraform`
 
 ---
 

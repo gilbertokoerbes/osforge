@@ -8,7 +8,7 @@
 > **ADR-001:** never edit `~/.claude/` directly. Edit `claude-code/CLAUDE.md` in the repo and run
 > `./deploy.sh`. Changing this file invalidates the prompt cache of every session — keep it stable.
 
-OSForge ships **177 skills**, **25 agents** (orchestrator + 24 specialists), **14** **rules** (Cursor only; 11 always-on, 3 stack rules — `nextjs-patterns`, `typescript-strict`, `code-style` — load only when a matching file is in context, R-11),
+OSForge ships **181 skills**, **25 agents** (orchestrator + 24 specialists),
 **9 `spec-*` commands**, hooks, and `osforge-db` (SQLite state + vector memory). Full rosters and
 operational reference live in the repo's `USAGE.md` — this file describes *how to orchestrate*, it doesn't catalog.
 
@@ -76,7 +76,7 @@ Complexity triage: **QUICK** (1–3 files, zero ambiguity) · **STANDARD** (mult
 ### 3. Skill triggers (two channels, one protocol)
 Skills reach you through two channels, and confusing them is how a capability goes missing:
 
-- **Native** — the 47 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
+- **Native** — the 46 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
   is already in context; they fire on their own triggers. Nothing to look up.
 - **On-demand** — every other skill lives only in the repo. It is invisible unless the
   **MANIFEST** in `@SKILLS.md` names it. The manifest is generated from frontmatter and gated at
@@ -116,11 +116,23 @@ SHA-256). Mermaid inline is fine for a ≤4-node sketch in a reply; anything tha
 
 ---
 
+## Stack — detect it, never assume it
+
+There is no default stack. Read it from the project: its rules, `project-context.md`, manifests, lockfile and
+infrastructure code. Use the package manager of the lockfile and never introduce a second one. Product names in
+agents and skills (Next.js, Prisma, Supabase, AWS…) are examples unless the project uses them; `<pm>` stands for its
+package manager. For a new project, ask. Stack conventions live in packs, installed per project with
+`install-skill.sh --pack <name>` (`--packs` lists them). Agents and skills defined by the project win over the generic
+ones with the same role.
+
+---
+
 ## Work cycles
 
 **Feature (STANDARD/COMPLEX):** brainstorming → requirements-clarify → phase-discussion → spec-builder
 (CHECKPOINT [A]pprove/[E]dit/[R]efine) → arch-builder (if schema/API) → epic-decomposer → story-executor
-(two-stage review per task) → code-review (+ adversarial-review, edge-case-hunter) → ui-audit (if UI) → finishing-a-branch.
+(two-stage review per task) → code-review (+ adversarial-review, edge-case-hunter) → ui-audit (if UI)
+→ cross-review (the other agent CLI; named in the plan, outcome or reason for skipping always reported) → finishing-a-branch.
 
 **Bug fix:** systematic-debugging (reproduce → isolate → understand → fix) → story-executor → code-review.
 
@@ -162,7 +174,7 @@ verify command in a few lines, then HALT — or suggest leaving Plan Mode.
 7. **Risks & rollback · Out of scope · Verification.**
 
 - **HALT:** `[A]pprove · [E]dit · [S]implify` — never roll into implementation.
-- **On approval:** persist to `.specs/` + import the manifest into `osforge-db` (`add-task` with `wave`/`depends_on`); dispatch each wave **in parallel** (`dispatching-parallel-agents`), each task at its `model` tier with its `agent` + `skills`. **Default autonomy = checkpoint per wave** (report + stop after each wave). Full template (global, any project): **`~/.claude/docs/PLAN.template.md`** + rule `plan-mode.mdc`.
+- **On approval:** persist to `.specs/` + import the manifest into `osforge-db` (`add-task` with `wave`/`depends_on`); dispatch each wave **in parallel** (`dispatching-parallel-agents`), each task at its `model` tier with its `agent` + `skills`. **Default autonomy = checkpoint per wave** (report + stop after each wave). Full template (global, any project): **`~/.claude/docs/PLAN.template.md`**.
 
 ---
 
@@ -193,8 +205,10 @@ _Vocabulary: primary/secondary source, handoff artifact — mattpocock/dictionar
 - **Satellite session start:** the `session-resume` hook injects `osforge-db resume <slug>` + `board` (≈50 tokens).
 - **During:** `osforge-db set-phase / add-decision / add-task / set-task`.
 - **Session end:** the `session-save` hook writes `set-resume <slug> "..."` automatically (transcript parse).
-- **Recall (brain):** `osforge-db recall "<4-8 keywords, en + pt-BR>" [--project= --kind= --since= --until=]`; store
-  knowledge with `remember "<text>" --kind=knowledge|technique|methodology`. Ref → `USAGE.md §osforge-db`.
+- **Recall (brain):** `osforge-db recall "<4-8 keywords, en + pt-BR>" [--kind= --since= --until=]`; store
+  knowledge with `remember "<text>" --kind=knowledge|technique|methodology`. Both use the project of the current
+  directory (recall adds global memories). `--global` only for what holds in every project; `--all-projects` only
+  when the user asks to look across projects. Ref → `USAGE.md §osforge-db`.
 
 ### Reference (not repeated here)
 Memory hierarchy (managed → user → project → local; the more specific level wins), the prompt-cache

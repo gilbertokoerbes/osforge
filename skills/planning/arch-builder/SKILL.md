@@ -1,6 +1,6 @@
 ---
 name: arch-builder
-description: "Facilitation of architectural decisions with ADRs. Stack-aware — respects project-context.md and optimizes for Next.js/Prisma/Supabase. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technical decisions', 'ADR'."
+description: "Facilitation of architectural decisions with ADRs. Stack-aware — follows the project's rules, project-context.md and existing stack. Use with phrases like: 'define Prisma schema', 'decide Server Actions vs API Routes', 'design the auth flow', 'choose a caching strategy', 'architecture', 'technical decisions', 'ADR'."
 trigger: architecture|technical decisions|ADR|schema design|prisma schema|server actions|auth flow
 model-tier: sonnet
 ---
@@ -56,12 +56,12 @@ decision step — say so and move on rather than manufacturing one.
 
 ### 3. Decision Areas (adapt to the project)
 
-- **Data Model:** Prisma schema — entities, relations, enums
-- **API Design:** Server Actions vs API Routes — when to use each
-- **Auth:** Supabase Auth patterns, roles, RLS policies
+- **Data Model:** entities, relations, enums
+- **API Design:** entry-point style, contracts, versioning
+- **Auth:** identity provider, roles, tenant isolation
 - **State Management:** Server state vs client state
 - **Integrations:** How to connect external services
-- **File/Storage:** Supabase Storage patterns
+- **File/Storage:** where files live, who can read them
 - **Caching:** When and how (ISR, SWR, edge cache)
 - **Error Handling:** Error and recovery patterns
 - **Observability:** Logging, monitoring if applicable

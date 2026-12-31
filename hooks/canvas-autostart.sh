@@ -8,7 +8,9 @@ set -uo pipefail
 
 PORT="${CANVAS_PORT:-4242}"
 DATA_DIR="$HOME/.osforge/canvas"
-SERVER="$HOME/.claude/canvas/server.ts"
+# <harness>/hooks/ e <harness>/canvas/ são irmãos no Claude Code e no plugin do Antigravity.
+SERVER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/canvas/server.ts"
+[ -f "$SERVER" ] || SERVER="$HOME/.claude/canvas/server.ts"
 
 command -v bun >/dev/null 2>&1 || exit 0
 # Fallback para o repo OSForge quando o deploy ainda não copiou o canvas

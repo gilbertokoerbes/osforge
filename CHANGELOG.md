@@ -10,6 +10,58 @@ All notable changes to OSForge are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Antigravity CLI (`agy`) as a deploy target (ADR-019).** `./deploy.sh` also installs a native
+  plugin in `~/.gemini/config/plugins/osforge/`, through the same stateful path; `--agy-only` and
+  `--no-agy` scope it. `scripts/build-agy-plugin.py` generates it from the shared sources and fails
+  when a file would exceed agy's limits. `hooks/agy-bridge.py` runs the existing hooks under agy's
+  contract. What is ported, partial and missing: `docs/AGY.md`.
+- `install-skill --agy` installs into `.agents/skills/`.
+- **Stack packs (ADR-020).** `install-skill --pack <name>` installs the skills listed in
+  `packs/<name>.txt`; `--packs` lists them. First pack: `nextjs-supabase`.
+- **GateGuard covers infrastructure**: Terraform/OpenTofu/Terragrunt apply and destroy, destructive
+  AWS, gcloud and Azure calls, Serverless, CDK, SAM, Pulumi, kubectl, Helm, Docker volumes and npm
+  scripts that migrate or deploy production. It now also sees `rm` and `git` behind a newline, a
+  wrapper (`env`, `timeout`) or `bash -c`.
+- **AWS with Terraform is the reference deploy stack (ADR-022).** New `aws-terraform` pack and `stack-aws-terraform` skill.
+  Agents and guides use AWS examples instead of Vercel, which stays in the `nextjs-supabase` pack.
+- **External skills.** `packs/external-skills.tsv` pins skills of other repositories, and `install-skill` downloads them on
+  request. First source: the 26 default skills of the AWS agent toolkit (`--pack aws-toolkit` for all).
+- On-demand skill `cross-review`: claude reviews agy's work, or the reverse, on a disposable copy of the
+  project with writing and shell blocked. It shows what would be sent and waits for the user's yes.
+  STANDARD and COMPLEX work now includes it as a step; skipping it requires a recorded reason.
+- On-demand skill `apple-design` (emilkowalski/skills, MIT): fluid motion and gestures. The
+  `frontend-engineer` and `mobile-developer` agents point to it.
+- `scripts/check-stack-neutral.py` keeps stack defaults out of the core.
+
+### Changed
+- Skill `using-git-worktrees` follows the current obra/superpowers version (MIT), pinned by commit: it detects an
+  existing worktree first, prefers the harness's native tool, and runs setup and baseline tests before work starts.
+  It is now a core skill, available in every session.
+- **Breaking: `remember` and `recall` are scoped to the current project (ADR-021).** `recall` returned every
+  project unless told otherwise; it now returns the project of the directory plus global memories, and
+  `--all-projects` gives the old behaviour. `remember` without a project used to file the memory as
+  global; it now uses the project of the directory and fails outside one. Unknown slugs are errors.
+- With nested `--root` folders, the deepest registered one wins, in the CLI and in the hooks.
+- **The core is stack-neutral (ADR-020).** Agents, rules, `spec-*` commands and core skills detect the
+  stack from the project instead of assuming Next.js, Supabase, Bun and Vercel. Row-level policies are
+  required for tenants that share tables, not for a schema or database per tenant.
+- **Breaking for Next.js/Supabase projects:** `nextjs-react-expert`, `frontend-ui-system` and the
+  `nextjs-patterns` rule left the core. Run `install-skill --pack nextjs-supabase` in each project.
+- claude.ai connectors are no longer turned off: `disableClaudeAiConnectors` left
+  `settings-base.json`. An existing install keeps the key; remove it from `~/.claude/settings.json`
+  to get the connectors back.
+
+### Removed
+- **Cursor support**: the deploy target, `hooks/hooks.json`, `mcp/cursor.json` and `rules/`. Five
+  rules moved to `agy/rules/`. Files already in `~/.cursor` stay; `./deploy.sh --uninstall` removes
+  the ones OSForge recorded. The last version with Cursor is 5.3.1.
+
+### Fixed
+- `protect-tests.sh` passed the file name through `eval` without shell quoting, so a crafted name
+  could run a command.
+- `deploy.sh` exited with status 1 and no message in a clone without release tags, such as a fork.
+
 ## [5.3.1] — 2026-10-19
 
 ### Fixed

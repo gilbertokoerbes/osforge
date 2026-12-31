@@ -20,7 +20,7 @@ Legend: ✅ dedicated skill · 🟦 covered by a broader skill · 📚 Context7 
 
 | Technology | Coverage | Where |
 |---|---|---|
-| TypeScript (strict) | ✅ | `typescript-strict.mdc`, `clean-code` |
+| TypeScript (strict) | ✅ | `agy/rules/typescript-strict.md`, `clean-code` |
 | Python (FastAPI/Django/Flask, pytest) | ✅ | `python-patterns` |
 | Ruby (Rails) | 📚 | Context7 (skill if Rails becomes a real target — highly opinionated) |
 | PHP | 📚 | Context7 |
@@ -55,8 +55,9 @@ Legend: ✅ dedicated skill · 🟦 covered by a broader skill · 📚 Context7 
 | Technology | Coverage | Where |
 |---|---|---|
 | Bun | ✅ | `bun-development`, `stack/bun.md` |
-| Vercel | ✅ | `vercel-deploy` |
-| AWS | ✅ 🆕 | `aws-deploy` (current CLI/service → Context7) |
+| AWS | ✅ 🆕 | `aws-deploy`; 26 official AWS skills via `packs/external-skills.tsv` |
+| Terraform | ✅ 🆕 | `stack-aws-terraform` (`aws-terraform` pack) |
+| Vercel | ✅ | `vercel-deploy` (`nextjs-supabase` pack) |
 | Stripe | ✅ | `stripe-integration` |
 | ASAAS | ✅ 🆕 | `asaas-integration` (current API → Context7) |
 

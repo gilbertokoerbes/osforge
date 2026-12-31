@@ -72,8 +72,12 @@ Comandos:
   Brain — long-term memory (Qdrant + journal ~/.osforge/brain.jsonl; scripts/osforge_brain.py):
   remember "<text>" --kind=decision|knowledge|technique|methodology [--project=slug|--global] [--tags=a,b]
                                     Journal first (scrubbed), then index (dense gemma + sparse BM25).
-  recall "<query>" [--kind=] [--project=slug|--global] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD]
+                                    Without --project/--global: the project of the current directory;
+                                    an error when there is none.
+  recall "<query>" [--kind=] [--project=slug|--global|--all-projects] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD]
                    [--top=5] [--mode=dense|keyword|hybrid] [--json]
+                                    Default: project of the current directory + global memories
+                                    (only global ones outside a project). --project=slug: only it.
                                     Dense first; nothing above the floor → BM25. Store/embedder
                                     down → lexical scan of the journal + `note: brain degraded`.
   forget <id|prefix>                Tombstone in the journal + delete the point
@@ -1900,11 +1904,12 @@ def _resolve_project_id_for_cwd(conn, cwd, cache):
             common = _git_out(["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd)
             root = (os.path.realpath(os.path.dirname(common))
                     if common and os.path.basename(common) == ".git" else os.path.realpath(top))
-    if root:
-        for r in conn.execute("SELECT id, root_path FROM projects").fetchall():
-            rp = (r["root_path"] or "").rstrip("/")
-            if rp and (cwd == rp or cwd.startswith(rp + os.sep) or root == rp):
-                pid = r["id"]; break
+    # the deepest root wins, so a project registered inside another folder keeps its own memory
+    for r in sorted(conn.execute("SELECT id, root_path FROM projects").fetchall(),
+                    key=lambda r: -len(r["root_path"] or "")):
+        rp = (r["root_path"] or "").rstrip("/")
+        if rp and (cwd == rp or cwd.startswith(rp + os.sep) or (root and root == rp)):
+            pid = r["id"]; break
     if pid is None and root:
         remote_url = _git_out(["config", "--get", "remote.origin.url"], root)
         rh = _remote_hash(remote_url) if remote_url else ""
@@ -2120,7 +2125,7 @@ def cmd_evolve(conn, project_slug=None, min_count=2):
     _out(f"\n{'='*60}")
     _out("Para promover um candidato como instinct:")
     _out("  osforge-db add-observation <project> '<trigger>' --context='...'")
-    _out("  # revise e edite skills/ ou rules/ manualmente após aprovação humana")
+    _out("  # revise e edite skills/ ou agy/rules/ manualmente após aprovação humana")
 
     if _json_mode:
         out = []
@@ -2247,6 +2252,72 @@ def _brain_short(rec):
     return f"#{(rec.get('id') or '')[:8]} [{rec.get('kind')}] {proj} ({day})"
 
 
+# Which project a memory belongs to (ADR-021). Decided here and never guessed silently: a memory filed
+# under the wrong project leaks into the others, or is lost.
+
+def _project_context(scope):
+    """(registered slugs, slug of the current project or None). OSFORGE_PROJECT wins, as in the hooks."""
+    try:
+        conn = get_conn(scope)
+        conn.executescript(SCHEMA)
+        conn.executescript(TRIGGERS)
+        migrate(conn)
+        slugs = {r["id"]: r["slug"] for r in conn.execute("SELECT id, slug FROM projects")}
+        forced = os.environ.get("OSFORGE_PROJECT", "").strip()
+        here = forced or slugs.get(_resolve_project_id_for_cwd(conn, os.path.realpath(os.getcwd()), {}))
+        conn.close()
+    except (sqlite3.Error, OSError) as e:
+        _err(f"cannot read the project list: {e}")
+    return set(slugs.values()), here
+
+
+def _check_scope_flags(project, is_global, all_projects):
+    if sum((project is not None, is_global, all_projects)) > 1:
+        _err("use only one of --project, --global, --all-projects")
+    if project == "":
+        _err("--project needs a slug")
+
+
+def _unknown_project(slug, slugs):
+    _err(f"project '{slug}' is not registered (registered: {', '.join(sorted(slugs)) or 'none'}). "
+         f"Create it with: osforge-db upsert-project {slug} \"<description>\" standard active --root=.")
+
+
+def _remember_project(scope, project, is_global, all_projects):
+    _check_scope_flags(project, is_global, all_projects)
+    if all_projects:
+        _err("remember stores one memory: use --project=<slug> or --global")
+    if is_global:
+        return None
+    slugs, here = _project_context(scope)
+    slug = project or here
+    if not slug:
+        _err("this directory is not in a registered project: pass --project=<slug>, or --global for "
+             "knowledge that holds in every project")
+    if slug not in slugs:
+        _unknown_project(slug, slugs)
+    return slug
+
+
+def _recall_scope(scope, project, is_global, all_projects):
+    """Filter for recall. An explicit project returns only it; the current one also brings global memories."""
+    _check_scope_flags(project, is_global, all_projects)
+    if all_projects:
+        return {}
+    if is_global:
+        return {"global": True}
+    slugs, here = _project_context(scope)
+    slug = project or here
+    if not slug:
+        print("note: not in a registered project, so only global memories are searched "
+              "(--project=<slug> or --all-projects to widen)", file=sys.stderr)
+        return {"global": True}
+    # A project may be gone from the database and still have memories in the journal.
+    if slug not in slugs and slug not in {r.get("project") for r in _brain.journal_read()[0]}:
+        _unknown_project(slug, slugs)
+    return {"project": slug, "with_global": project is None}
+
+
 def cmd_remember(text, kind, project, is_global, tags):
     if not kind:
         _err(f"remember needs --kind={'|'.join(_brain.KINDS)}")
@@ -2265,14 +2336,13 @@ def cmd_remember(text, kind, project, is_global, tags):
               "`osforge-db brain rebuild` indexes it later")
 
 
-def cmd_recall(query, kind, project, is_global, since, until, top, mode):
+def cmd_recall(query, kind, where, since, until, top, mode):
     if mode not in _BRAIN_MODES:
         _err(f"--mode must be one of {', '.join(_BRAIN_MODES)}")
     if kind and kind not in _brain.KINDS:
         _err(f"--kind must be one of {', '.join(_brain.KINDS)}")
     since_ts, until_ts = _brain.day_range(since, until)
-    flt = {"kind": kind, "project": None if is_global else project, "global": is_global,
-           "since_ts": since_ts, "until_ts": until_ts}
+    flt = {"kind": kind, **where, "since_ts": since_ts, "until_ts": until_ts}
     rows, degraded = _brain.recall(query, flt, top, mode)
     if _json_mode:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
@@ -2454,14 +2524,15 @@ def main():
         if not rest:
             _err("Usage: remember \"<text>\" --kind=decision|knowledge|technique|methodology "
                  "[--project=slug|--global] [--tags=a,b]")
-        cmd_remember(" ".join(rest), kind_flt, proj_flt, is_global, tags_flt)
+        project = _remember_project(scope, proj_flt, is_global, "--all-projects" in _flags)
+        cmd_remember(" ".join(rest), kind_flt, project, is_global, tags_flt)
         return
     if cmd == "recall":
         if not rest:
-            _err("Usage: recall \"<query>\" [--kind=] [--project=slug|--global] [--since=YYYY-MM-DD] "
+            _err("Usage: recall \"<query>\" [--kind=] [--project=slug|--global|--all-projects] [--since=YYYY-MM-DD] "
                  "[--until=YYYY-MM-DD] [--top=5] [--mode=dense|keyword|hybrid] [--json]")
-        cmd_recall(" ".join(rest), kind_flt, proj_flt, is_global, day_since, day_until,
-                   top_flt, mode_flt)
+        where = _recall_scope(scope, proj_flt, is_global, "--all-projects" in _flags)
+        cmd_recall(" ".join(rest), kind_flt, where, day_since, day_until, top_flt, mode_flt)
         return
     if cmd == "forget":
         if not rest:

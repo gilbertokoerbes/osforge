@@ -20,6 +20,7 @@
 - **Objective:** Validate the implementation
 - **Skill:** `skills/quality/code-review`
 - **Artifact:** Review report (approved or changes requested)
+- **Cross review:** only if requested, or the change touches auth, money, personal data, migrations or infrastructure (`skills/cross-review`)
 - **Size:** Small
 
 ### Checkpoints
