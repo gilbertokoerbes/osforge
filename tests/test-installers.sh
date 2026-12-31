@@ -2,7 +2,7 @@
 # tests/test-installers.sh — os dois helpers que rodam na MÁQUINA do usuário.
 #
 # `install-skill` e `install-mcp` são deployados em ~/.local/bin e são a metade
-# sob demanda do Model A: só 45 skills ficam globais, o resto é puxado por projeto
+# sob demanda do Model A: só 46 skills ficam globais, o resto é puxado por projeto
 # com `install-skill`. Mesmo assim os dois não tinham UM teste — e um `mapfile`
 # (bash 4+) deixou o `install-skill` quebrado no /bin/bash 3.2 do macOS sem que
 # `bash -n`, o CI ou o preflight percebessem: `bash -n` só faz o parse.

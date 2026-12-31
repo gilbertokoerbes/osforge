@@ -35,6 +35,9 @@ All notable changes to OSForge are recorded here. The format follows
 - `scripts/check-stack-neutral.py` keeps stack defaults out of the core.
 
 ### Changed
+- Skill `using-git-worktrees` follows the current obra/superpowers version (MIT), pinned by commit: it detects an
+  existing worktree first, prefers the harness's native tool, and runs setup and baseline tests before work starts.
+  It is now a core skill, available in every session.
 - **Breaking: `remember` and `recall` are scoped to the current project (ADR-021).** `recall` returned every
   project unless told otherwise; it now returns the project of the directory plus global memories, and
   `--all-projects` gives the old behaviour. `remember` without a project used to file the memory as

@@ -93,7 +93,7 @@ No `console.log` in production, no `var`, no `enum`, no `export default`.
 
 # On-Demand Manifest
 
-The 136 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
+The 135 skills below are **not** deployed to `~/.claude/skills` (Model A ships only the core allowlist), so the agent cannot see them by description. This manifest is their only pointer — treat it as authoritative.
 
 **Resolution protocol.** Two situations trigger it, and the second is the one skipped in practice: (a) you lack a capability; (b) **you are about to produce a multi-step deliverable you feel perfectly able to write yourself** — a review, an audit, a flow, a checklist. Feeling able is not the test; these skills exist because the unaided version misses what the discipline catches. Scan the manifest BEFORE starting such work, not after getting stuck:
 
@@ -188,7 +188,6 @@ The 136 skills below are **not** deployed to `~/.claude/skills` (Model A ships o
 - **stack-aws-terraform** — Conventions for projects on AWS provisioned with Terraform - Lambda…
 - **stack-nextjs-supabase** — Conventions for projects on Next.js App Router with Prisma, Supabase, Bun…
 - **technical-design-doc-creator** — technical design document, TDD doc, design doc, system design document, RFC
-- **using-git-worktrees** — git worktree, worktrees, parallel development, multiple branches…
 - **vercel-deploy** — the user requests deployment actions like "deploy my app"…
 
 ## 🧱 Stack & Languages

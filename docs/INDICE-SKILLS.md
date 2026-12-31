@@ -17,8 +17,8 @@
 | 🔒 Security | 51 | 28.2% |
 | ⚛️ React / Frontend | 29 | 16.0% |
 | 🤖 AI / ML / Agents | 27 | 14.9% |
-| 🔄 Workflow / Process | 23 | 12.7% |
-| 🧪 Testing | 18 | 9.9% |
+| 🔄 Workflow / Process | 24 | 13.3% |
+| 🧪 Testing | 17 | 9.4% |
 | 📝 Documentation / Writing | 10 | 5.5% |
 | 🏗️ Architecture | 7 | 3.9% |
 | 🗄️ Database / Backend | 6 | 3.3% |
@@ -40,8 +40,8 @@
 - [🔒 Security (51)](#)
 - [⚛️ React / Frontend (29)](#)
 - [🤖 AI / ML / Agents (27)](#)
-- [🔄 Workflow / Process (23)](#)
-- [🧪 Testing (18)](#)
+- [🔄 Workflow / Process (24)](#)
+- [🧪 Testing (17)](#)
 - [📝 Documentation / Writing (10)](#)
 - [🏗️ Architecture (7)](#)
 - [🗄️ Database / Backend (6)](#)
@@ -181,7 +181,7 @@
 
 ## 🔄 Workflow / Process
 
-**23 skills**
+**24 skills**
 
 | Skill | Origem | Descrição | Path Local |
 |-------|--------|-----------|-----------|
@@ -205,13 +205,14 @@
 | **stripe-integration** | 📦 skills | Stripe payment processing for SaaS applications. Trigger on checkout implementation, subscription billing, webhook handling, pricing page, payment for… | `skills/stripe-integration/` |
 | **systematic-debugging** | 📦 skills | Diagnosis discipline anchored on the **feedback loop**: build a fast, deterministic pass/fail signal for the bug before touching any code. Use when: a… | `skills/systematic-debugging/` |
 | **ui-design-intelligence** | 📦 skills | Design system spec adapted to the product and industry. Use when: the user mentions visual style, identity, palette, typography, visual tone, product … | `skills/ui-design-intelligence/` |
+| **using-git-worktrees** | 📦 skills | Isolated workspace before feature work: detects existing isolation, prefers the harness's native worktree tool, falls back to git worktree. Use when: … | `skills/using-git-worktrees/` |
 | **verification-before-completion** | 📦 skills | Requires running verification commands and confirming output before making any success claims. Use when about to claim work is complete, fixed, passin… | `skills/verification-before-completion/` |
 | **vr-ar** | 📦 skills | VR/AR game principles: comfort and motion sickness prevention, locomotion, hand tracking, AR anchoring, and per-headset performance targets. Use when:… | `skills/game-development/vr-ar/` |
 | **web-games** | 📦 skills | Browser game principles: framework selection (Phaser, PixiJS, Three.js, Babylon.js), WebGPU vs WebGL, asset compression, PWA, and browser audio. Use w… | `skills/game-development/web-games/` |
 
 ## 🧪 Testing
 
-**18 skills**
+**17 skills**
 
 | Skill | Origem | Descrição | Path Local |
 |-------|--------|-----------|-----------|
@@ -231,7 +232,6 @@
 | **tdd-workflow** | 📦 skills | Enforces Test-Driven Development (RED-GREEN-REFACTOR) workflow. Use when implementing any feature, bugfix, or behavior change. Ensures tests are writt… | `skills/tdd-workflow/` |
 | **technical-design-doc-creator** | 📦 skills | Creates a Technical Design Document (TDD) with industry-standard sections, gathering missing information interactively. Use when: \"write the technica… | `skills/technical-design-doc-creator/` |
 | **testing-patterns** | 📦 skills | Unit and integration testing patterns and principles: testing pyramid, AAA pattern, mocking strategies, test organization and data. Use when: writing … | `skills/testing-patterns/` |
-| **using-git-worktrees** | 📦 skills | Setup and use of git worktrees for parallel development. Use when: working on multiple features simultaneously, needing isolated branches for each par… | `skills/using-git-worktrees/` |
 | **vercel-deploy** | 📦 skills | Deploy applications and websites to Vercel. Use when the user requests deployment actions like "deploy my app", "deploy and give me the link", "push t… | `skills/vercel-deploy/` |
 
 ## 📝 Documentation / Writing

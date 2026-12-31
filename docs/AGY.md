@@ -22,7 +22,7 @@ Outside a clean `main` at a release tag, add `--force-branch`. The deploy never 
 
 | Piece | Status | Notes |
 |---|---|---|
-| Core skills | Ported (44 of 45) | Paths rewritten; frontmatter reduced to `name` + `description`. A body above 24,000 bytes, which agy would cut, continues in `references/continued.md`. `smart-model-dispatch` is left out: it is about Claude models |
+| Core skills | Ported (45 of 46) | Paths rewritten; frontmatter reduced to `name` + `description`. A body above 24,000 bytes, which agy would cut, continues in `references/continued.md`. `smart-model-dispatch` is left out: it is about Claude models |
 | `spec-*` commands | Ported as skills | agy deprecated plugin workflows; `/spec-design` still works as a skill |
 | Agents (25) | Ported | Native `agents/*.md`, `tools` in agy names. `model` is dropped, so a subagent uses the model agy chooses |
 | On-demand manifest | Ported | Skill `osforge-manifest`, split in parts so that no entry is cut |

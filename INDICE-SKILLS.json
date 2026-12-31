@@ -1741,8 +1741,8 @@
   },
   {
     "name": "using-git-worktrees",
-    "description": "Setup and use of git worktrees for parallel development. Use when: working on multiple features simultaneously, needing isolated branches for each parallel agent, testing a hotfix without interrupting feature development. Keywords: git worktree, worktrees, parallel development, multiple branches, is",
-    "category": "🧪 Testing",
+    "description": "Isolated workspace before feature work: detects existing isolation, prefers the harness's native worktree tool, falls back to git worktree. Use when: starting feature work that needs isolation from the current workspace, before executing an implementation plan, needing isolated branches for each par",
+    "category": "🔄 Workflow / Process",
     "source": "skills",
     "source_emoji": "📦",
     "source_url": "",

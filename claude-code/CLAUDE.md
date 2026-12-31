@@ -76,7 +76,7 @@ Complexity triage: **QUICK** (1–3 files, zero ambiguity) · **STANDARD** (mult
 ### 3. Skill triggers (two channels, one protocol)
 Skills reach you through two channels, and confusing them is how a capability goes missing:
 
-- **Native** — the 45 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
+- **Native** — the 46 core skills in `~/.claude/skills/` (Model A allowlist). Their `description`
   is already in context; they fire on their own triggers. Nothing to look up.
 - **On-demand** — every other skill lives only in the repo. It is invisible unless the
   **MANIFEST** in `@SKILLS.md` names it. The manifest is generated from frontmatter and gated at
